@@ -1,0 +1,8 @@
+{
+  "projects": {
+    "default": "web-training-dev",
+    "production": "web-training-prod"
+  },
+  "targets": {},
+  "etags": {}
+}
