@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-
 import '../cubit/user_posts_cubit.dart';
 import '../repositories/users_repository.dart';
+import '../widgets/user_post_card.dart';
 
 class UserPostsScreen extends StatelessWidget {
   final String userId;
@@ -11,24 +11,31 @@ class UserPostsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => UserPostsCubit(usersRepository: context.read<UsersRepository>())
-        ..fetchUserPosts(userId),
+      create: (context) => UserPostsCubit(
+        usersRepository: context.read<UsersRepository>(),
+      )..fetchUserPosts(userId),
       child: Scaffold(
         appBar: AppBar(title: const Text('User Posts')),
         body: BlocBuilder<UserPostsCubit, UserPostsState>(
           builder: (context, state) {
-            if (state.status == UserPostsStatus.loading) return const Center(child: CircularProgressIndicator());
+            if (state.status == UserPostsStatus.loading) {
+              return const Center(child: CircularProgressIndicator());
+            }
+
             if (state.status == UserPostsStatus.success) {
-              return ListView.builder(
-                itemCount: state.posts.length,
-                itemBuilder: (context, index) {
-                  final post = state.posts[index];
-                  return ListTile(
-                    leading: Image.network(post.image),
-                    title: Text(post.text),
-                    subtitle: Text('Likes: ${post.likes}'),
-                  );
-                },
+              if (state.posts.isEmpty) {
+                return const Center(child: Text('This user has no posts yet.'));
+              }
+
+              return Center(
+                child: Container(
+                  constraints: const BoxConstraints(maxWidth: 700),
+                  child: ListView.builder(
+                    padding: const EdgeInsets.all(24),
+                    itemCount: state.posts.length,
+                    itemBuilder: (context, index) => UserPostCard(post: state.posts[index]),
+                  ),
+                ),
               );
             }
             return const Center(child: Text('Error loading posts'));
