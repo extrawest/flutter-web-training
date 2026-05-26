@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../bloc/user_detail_bloc.dart';
 import '../repositories/users_repository.dart';
+import '../widgets/user_info_tile.dart';
 
 class UserDetailScreen extends StatelessWidget {
   final String userId;
@@ -49,12 +50,12 @@ class UserDetailScreen extends StatelessWidget {
                         Text(user.gender.toUpperCase(), style: const TextStyle(color: Colors.grey)),
                         const SizedBox(height: 20),
                         const Divider(),
-                        _buildInfoTile(Icons.email, 'Email', user.email),
-                        _buildInfoTile(Icons.phone, 'Phone', user.phone),
-                        _buildInfoTile(
-                          Icons.location_on,
-                          'Location',
-                          '${user.location.city}, ${user.location.country}',
+                        UserInfoTile(icon: Icons.email, label: 'Email', value: user.email),
+                        UserInfoTile(icon: Icons.phone, label: 'Phone', value: user.phone),
+                        UserInfoTile(
+                          icon: Icons.location_on,
+                          label: 'Location',
+                          value: '${user.location.city}, ${user.location.country}',
                         ),
                         const Divider(),
                         const SizedBox(height: 30),
@@ -77,14 +78,6 @@ class UserDetailScreen extends StatelessWidget {
           },
         ),
       ),
-    );
-  }
-
-  Widget _buildInfoTile(IconData icon, String label, String value) {
-    return ListTile(
-      leading: Icon(icon, color: Colors.blue),
-      title: Text(label, style: const TextStyle(fontSize: 12, color: Colors.grey)),
-      subtitle: Text(value, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500)),
     );
   }
 }
