@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_bloc_project_starter/common/router.dart';
-import 'package:flutter_bloc_project_starter/features/posts/services/services.dart';
-import 'package:flutter_bloc_project_starter/features/web_socket/cubit/web_socket_cubit.dart';
+import 'package:flutter_web_training/common/router.dart';
+import 'package:flutter_web_training/features/posts/services/services.dart';
+import 'package:flutter_web_training/features/web_socket/cubit/web_socket_cubit.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/theme/bloc/theme_bloc.dart';

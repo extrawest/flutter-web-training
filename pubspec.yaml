@@ -1,5 +1,5 @@
-name: flutter_bloc_project_starter
-description: A new Flutter project with BLoC state management solution
+name: flutter_web_training
+description: Flutter Web training project
 
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
@@ -41,13 +41,13 @@ dependencies:
   url_strategy: ^0.3.0
   hive: ^3.0.0-dev
   hive_flutter: ^2.0.0-dev
-  google_fonts: ^6.2.1
+  google_fonts: ^6.3.3
   freezed_annotation: ^3.0.0
   json_annotation: ^4.9.0
   bloc_test: ^10.0.0
   mockito: ^5.4.6
   pub_semver: ^2.2.0
-  package_info_plus: ^8.3.0
+  package_info_plus: ^8.3.1
   in_app_update: ^4.2.3
   url_launcher: ^6.3.1
   get_it: ^8.0.3

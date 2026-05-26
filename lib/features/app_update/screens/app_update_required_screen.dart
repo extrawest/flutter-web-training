@@ -1,8 +1,7 @@
-import 'dart:io';
-
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_bloc_project_starter/features/app_update/cubit/app_version_cubit.dart';
+import 'package:flutter_web_training/features/app_update/cubit/app_version_cubit.dart';
 
 class AppUpdateRequiredScreen extends StatelessWidget {
   const AppUpdateRequiredScreen({super.key});
@@ -20,7 +19,9 @@ class AppUpdateRequiredScreen extends StatelessWidget {
             const SizedBox(height: 20),
             ElevatedButton(
               onPressed: () => context.read<AppVersionCubit>().updateApp(),
-              child: Text(Platform.isAndroid ? 'Instant update' : 'Update app'),
+              child: Text(
+                defaultTargetPlatform == TargetPlatform.android ? 'Instant update' : 'Update app',
+              ),
             ),
           ],
         ),

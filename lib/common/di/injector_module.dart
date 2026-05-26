@@ -2,11 +2,11 @@
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dio/dio.dart';
-import 'package:flutter_bloc_project_starter/common/services/services.dart';
-import 'package:flutter_bloc_project_starter/common/utils/app_utils.dart';
-import 'package:flutter_bloc_project_starter/features/app_update/mixin/app_version_mixin.dart';
-import 'package:flutter_bloc_project_starter/features/web_socket/services/web_socket_service.dart';
-import 'package:flutter_bloc_project_starter/network/web_socket/web_socket_client.dart';
+import 'package:flutter_web_training/common/services/services.dart';
+import 'package:flutter_web_training/common/utils/app_utils.dart';
+import 'package:flutter_web_training/features/app_update/mixin/app_version_mixin.dart';
+import 'package:flutter_web_training/features/web_socket/services/web_socket_service.dart';
+import 'package:flutter_web_training/network/web_socket/web_socket_client.dart';
 import 'package:get_it/get_it.dart';
 import 'package:pub_semver/pub_semver.dart';
 

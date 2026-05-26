@@ -1,8 +1,8 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc_project_starter/common/services/theme_box.dart';
-import 'package:flutter_bloc_project_starter/common/utils/app_utils.dart';
-import 'package:flutter_bloc_project_starter/features/theme/theme.dart';
+import 'package:flutter_web_training/common/services/theme_box.dart';
+import 'package:flutter_web_training/common/utils/app_utils.dart';
+import 'package:flutter_web_training/features/theme/theme.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:mockito/annotations.dart';
