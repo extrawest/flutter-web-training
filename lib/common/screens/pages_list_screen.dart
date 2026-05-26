@@ -14,9 +14,9 @@ class PagesListScreen extends StatelessWidget {
           children: [
             FilledButton(
               onPressed: () {
-                context.push(firstPageRoute);
+                context.push(usersRoute);
               },
-              child: const Text('Go to $firstPageRoute'),
+              child: const Text('Go to users'),
             ),
             const SizedBox(height: 8),
             FilledButton(

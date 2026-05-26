@@ -1,76 +1,74 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_web_training/common/router.dart';
-import 'package:flutter_web_training/features/posts/services/services.dart';
-import 'package:flutter_web_training/features/web_socket/cubit/web_socket_cubit.dart';
+import 'package:flutter_web_training/features/users/screens/users_screen.dart';
 import 'package:go_router/go_router.dart';
-
-import '../../features/theme/bloc/theme_bloc.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final location = GoRouterState.of(context).matchedLocation;
+    final isDesktop = MediaQuery.of(context).size.width > 600;
+
     return Scaffold(
-      body: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
+      appBar: isDesktop ? null : AppBar(title: const Text('DummyAPI')),
+      // Drawer только для мобилок
+      drawer: isDesktop ? null : Drawer(child: _buildMenu(context, location)),
+      body: Row(
         children: [
-          Center(
-            child: Column(
-              children: [
-                FilledButton(
-                  onPressed: () {
-                    context.push(pagesRoute);
-                  },
-                  child: const Text('Go to List Of Pages'),
-                ),
-                const SizedBox(height: 8),
-                FilledButton(
-                  onPressed: () {
-                    context.read<ThemeBloc>().switchTheme();
-                  },
-                  child: const Text('Switch Theme'),
-                ),
-                const SizedBox(height: 8),
-                FilledButton(
-                  onPressed: () {
-                    context.push(postsPath);
-                  },
-                  child: const Text('Posts'),
-                ),
-                const SizedBox(height: 8),
-                FilledButton(
-                  onPressed: () {
-                    context.push(openSourceLicensesPageRoute);
-                  },
-                  child: const Text('Open source licenses'),
-                ),
-                const SizedBox(height: 8),
-                const Text('Web-socket:'),
-                FilledButton(
-                  onPressed: () {
-                    context.read<WebSocketCubit>().connect();
-                  },
-                  child: const Text('Connect to web-socket'),
-                ),
-                FilledButton(
-                  onPressed: () {
-                    context.read<WebSocketCubit>().sendMessage(message: 'hi!');
-                  },
-                  child: const Text('Send message'),
-                ),
-                FilledButton(
-                  onPressed: () {
-                    context.read<WebSocketCubit>().closeConnection();
-                  },
-                  child: const Text('Close connection'),
-                ),
-              ],
+          // Боковое меню только для десктопа
+          if (isDesktop)
+            Material(
+              color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
+              child: SizedBox(
+                width: 250,
+                child: _buildMenu(context, location),
+              ),
             ),
+          // Основной контент (меняется через GoRouter)
+          const VerticalDivider(width: 1),
+          Expanded(
+            child: _buildContent(location),
           ),
         ],
       ),
     );
+  }
+
+  Widget _buildMenu(BuildContext context, String location) {
+    return Material(
+      color: Colors.transparent,
+      child: ListView(
+      children: [
+        const DrawerHeader(child: Center(child: Text('DUMMY API WEB'))),
+        ListTile(
+          leading: const Icon(Icons.people),
+          title: const Text('Users'),
+          selected: location == usersRoute || location == homeRoute,
+          onTap: () => context.go(usersRoute),
+        ),
+        ListTile(
+          leading: const Icon(Icons.article),
+          title: const Text('Posts'),
+          selected: location == postsRoute,
+          onTap: () => context.go(postsRoute),
+        ),
+      ],
+      ),
+    );
+  }
+
+  // Здесь мы решаем, какой экран показать в правой части
+  Widget _buildContent(String location) {
+    if (location == usersRoute || location == homeRoute) {
+      // Здесь должна быть твоя UsersScreen (но без своего Scaffold внутри, если хочешь общую навигацию)
+      // Для простоты пока просто вернем экран:
+      return const UsersScreen();
+    }
+    if (location == postsRoute) {
+      return const Center(child: Text('Posts list will be here'));
+    }
+    return const Center(child: Text('Select a section'));
   }
 }
