@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../bloc/user_posts_bloc.dart';
+import '../cubit/user_posts_cubit.dart';
 import '../repositories/users_repository.dart';
 
 class UserPostsScreen extends StatelessWidget {
@@ -11,11 +11,11 @@ class UserPostsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => UserPostsBloc(usersRepository: context.read<UsersRepository>())
-        ..add(UserPostsFetchEvent(userId)),
+      create: (context) => UserPostsCubit(usersRepository: context.read<UsersRepository>())
+        ..fetchUserPosts(userId),
       child: Scaffold(
         appBar: AppBar(title: const Text('User Posts')),
-        body: BlocBuilder<UserPostsBloc, UserPostsState>(
+        body: BlocBuilder<UserPostsCubit, UserPostsState>(
           builder: (context, state) {
             if (state.status == UserPostsStatus.loading) return const Center(child: CircularProgressIndicator());
             if (state.status == UserPostsStatus.success) {

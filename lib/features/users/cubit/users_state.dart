@@ -1,4 +1,4 @@
-part of 'users_bloc.dart';
+part of 'users_cubit.dart';
 
 enum UsersStatus { initial, loading, success, failure }
 
@@ -27,9 +27,4 @@ class UsersState extends Equatable {
 
   @override
   List<Object?> get props => [status, users, errorMessage];
-
-  @override
-  String toString() {
-    return 'UsersState { status: $status, users: ${users.length}, error: $errorMessage }';
-  }
 }

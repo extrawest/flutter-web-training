@@ -4,20 +4,14 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../models/user.dart';
 import '../repositories/users_repository.dart';
 
-part 'users_event.dart';
 part 'users_state.dart';
 
-class UsersBloc extends Bloc<UsersEvent, UsersState> {
+class UsersCubit extends Cubit<UsersState> {
+  UsersCubit({required this.usersRepository}) : super(const UsersState());
+
   final UsersRepository usersRepository;
 
-  UsersBloc({required this.usersRepository}) : super(const UsersState()) {
-    on<UsersFetchEvent>(_onUsersFetched);
-  }
-
-  Future<void> _onUsersFetched(
-    UsersFetchEvent event,
-    Emitter<UsersState> emit,
-  ) async {
+  Future<void> fetchUsers() async {
     emit(state.copyWith(status: UsersStatus.loading));
 
     try {

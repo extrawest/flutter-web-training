@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-import '../bloc/users_bloc.dart';
+import '../cubit/users_cubit.dart';
 import '../repositories/users_repository.dart';
 import '../widgets/user_card.dart';
 
@@ -13,15 +13,15 @@ class UsersScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     // 1. Wrap the screen in a BlocProvider to implement the logic
     return BlocProvider(
-      create: (context) => UsersBloc(
+      create: (context) => UsersCubit(
         usersRepository: context.read<UsersRepository>(),
-      )..add(UsersFetchEvent()),
+      )..fetchUsers(),
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Users List'),
           centerTitle: true,
         ),
-        body: BlocBuilder<UsersBloc, UsersState>(
+        body: BlocBuilder<UsersCubit, UsersState>(
           builder: (context, state) {
             // 2. BLoC state handling
             if (state.status == UsersStatus.loading) {

@@ -1,4 +1,4 @@
-part of 'user_detail_bloc.dart';
+part of 'user_detail_cubit.dart';
 
 enum UserDetailStatus { initial, loading, success, failure }
 

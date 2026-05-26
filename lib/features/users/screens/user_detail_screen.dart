@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-import '../bloc/user_detail_bloc.dart';
+import '../cubit/user_detail_cubit.dart';
 import '../repositories/users_repository.dart';
 import '../widgets/user_info_tile.dart';
 
@@ -13,12 +13,12 @@ class UserDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => UserDetailBloc(
+      create: (context) => UserDetailCubit(
         usersRepository: context.read<UsersRepository>(),
-      )..add(UserDetailFetchEvent(userId)),
+      )..fetchUserDetail(userId),
       child: Scaffold(
         appBar: AppBar(title: const Text('User Profile')),
-        body: BlocBuilder<UserDetailBloc, UserDetailState>(
+        body: BlocBuilder<UserDetailCubit, UserDetailState>(
           builder: (context, state) {
             if (state.status == UserDetailStatus.loading) {
               return const Center(child: CircularProgressIndicator());
