@@ -13,11 +13,9 @@ class HomeScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: isDesktop ? null : AppBar(title: const Text('DummyAPI')),
-      // Drawer только для мобилок
       drawer: isDesktop ? null : Drawer(child: _buildMenu(context, location)),
       body: Row(
         children: [
-          // Боковое меню только для десктопа
           if (isDesktop)
             Material(
               color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
@@ -26,7 +24,6 @@ class HomeScreen extends StatelessWidget {
                 child: _buildMenu(context, location),
               ),
             ),
-          // Основной контент (меняется через GoRouter)
           const VerticalDivider(width: 1),
           Expanded(
             child: _buildContent(location),
@@ -59,11 +56,8 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  // Здесь мы решаем, какой экран показать в правой части
   Widget _buildContent(String location) {
     if (location == usersRoute || location == homeRoute) {
-      // Здесь должна быть твоя UsersScreen (но без своего Scaffold внутри, если хочешь общую навигацию)
-      // Для простоты пока просто вернем экран:
       return const UsersScreen();
     }
     if (location == postsRoute) {
