@@ -11,6 +11,7 @@ import 'package:get_it/get_it.dart';
 import 'package:pub_semver/pub_semver.dart';
 
 import '../../features/posts/services/services.dart';
+import '../../features/users/services/user_api_service.dart';
 import '../../network/interceptors/dummy_api_interceptor.dart';
 import '../../network/network.dart';
 import '../../network/refresh_token/dio_token_request_retrier.dart';
@@ -38,6 +39,9 @@ class InjectorModule {
       () => ApiClientImpl(
         dio: locator(),
       ),
+    );
+    locator.registerFactory<UsersApiService>(
+      () => UsersApiServiceImpl(locator()),
     );
     locator.registerFactory<PostsApiService>(
       () => PostsApiServiceImpl(
