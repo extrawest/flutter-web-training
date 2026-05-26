@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc_project_starter/common/screens/open_source_licenses_screen.dart';
-import 'package:flutter_bloc_project_starter/common/screens/splash_screen.dart';
-import 'package:flutter_bloc_project_starter/features/app_update/screens/app_update_required_screen.dart';
-import 'package:flutter_bloc_project_starter/features/posts/posts.dart';
+import 'package:flutter_web_training/common/screens/open_source_licenses_screen.dart';
+import 'package:flutter_web_training/common/screens/splash_screen.dart';
+import 'package:flutter_web_training/features/app_update/screens/app_update_required_screen.dart';
+import 'package:flutter_web_training/features/posts/posts.dart';
 import 'package:go_router/go_router.dart';
 
 import 'screens/screens.dart';

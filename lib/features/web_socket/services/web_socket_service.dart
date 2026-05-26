@@ -1,5 +1,5 @@
-import 'package:flutter_bloc_project_starter/features/web_socket/models/socket_response.dart';
-import 'package:flutter_bloc_project_starter/network/web_socket/web_socket_client.dart';
+import 'package:flutter_web_training/features/web_socket/models/socket_response.dart';
+import 'package:flutter_web_training/network/web_socket/web_socket_client.dart';
 import 'package:web_socket_client/web_socket_client.dart';
 
 class WebSocketService {

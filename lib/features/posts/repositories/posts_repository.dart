@@ -1,4 +1,4 @@
-import 'package:flutter_bloc_project_starter/features/posts/models/post.dart';
+import 'package:flutter_web_training/features/posts/models/post.dart';
 
 import '../services/services.dart';
 

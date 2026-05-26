@@ -1,9 +1,9 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_bloc_project_starter/common/assets.dart';
-import 'package:flutter_bloc_project_starter/features/app_update/cubit/app_version_cubit.dart';
-import 'package:flutter_bloc_project_starter/features/app_update/models/app_version_status.dart';
+import 'package:flutter_web_training/common/assets.dart';
+import 'package:flutter_web_training/features/app_update/cubit/app_version_cubit.dart';
+import 'package:flutter_web_training/features/app_update/models/app_version_status.dart';
 
 import 'common/router.dart';
 import 'features/theme/theme.dart';

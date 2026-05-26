@@ -1,10 +1,10 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_bloc_project_starter/common/services/credentials_loader.dart';
+import 'package:flutter_web_training/common/services/credentials_loader.dart';
+import 'package:flutter_web_training/features/connectivity/cubit/connectivity_host_lookup.dart';
 
 part 'connectivity_state.dart';
 
@@ -40,33 +40,12 @@ class ConnectivityCubit extends Cubit<ConnectivityState> {
     }
   }
 
-  Future<bool> _checkConnectionByHost(String appUrlDomain) async {
-    bool hasInternet = false;
-
-    /// Check by test host.
-    try {
-      final lookupResultByTestHost =
-          await InternetAddress.lookup(Uri.parse(_testConnectionHost).host).timeout(networkLookUpTimeout);
-      hasInternet = lookupResultByTestHost.isNotEmpty && lookupResultByTestHost[0].rawAddress.isNotEmpty;
-    } catch (_) {
-      hasInternet = false;
-    }
-
-    if (hasInternet) {
-      return hasInternet;
-    }
-
-    /// Check by project host.
-    try {
-      final lookupResultProjectHost =
-          await InternetAddress.lookup(Uri.parse(appUrlDomain).host).timeout(networkLookUpTimeout);
-
-      hasInternet = lookupResultProjectHost.isNotEmpty && lookupResultProjectHost[0].rawAddress.isNotEmpty;
-    } catch (_) {
-      hasInternet = false;
-    }
-
-    return hasInternet;
+  Future<bool> _checkConnectionByHost(String appUrlDomain) {
+    return lookupHostConnectivity(
+      testConnectionHost: _testConnectionHost,
+      appUrlDomain: appUrlDomain,
+      timeout: networkLookUpTimeout,
+    );
   }
 
   @override

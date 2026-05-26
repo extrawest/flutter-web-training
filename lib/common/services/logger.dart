@@ -1,5 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter_bloc_project_starter/common/services/app_bootstrapper.dart';
+import 'package:flutter_web_training/common/services/app_bootstrapper.dart';
 import 'package:logging/logging.dart';
 
 final log = Logger('EW');

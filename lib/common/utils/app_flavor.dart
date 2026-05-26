@@ -1,8 +1,8 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_bloc_project_starter/firebase/dev/firebase_options.dart' as dev_options;
-import 'package:flutter_bloc_project_starter/firebase/prod/firebase_options.dart' as prod_options;
+import 'package:flutter_web_training/firebase/dev/firebase_options.dart' as dev_options;
+import 'package:flutter_web_training/firebase/prod/firebase_options.dart' as prod_options;
 
 const _flavorKey = 'FLAVOR';
 
@@ -14,8 +14,11 @@ enum AppFlavor {
   bool get isProd => this == AppFlavor.prod;
 
   static Future<AppFlavor> fromAppFlavor() async {
-    const flavor = kIsWeb ? String.fromEnvironment(_flavorKey) : appFlavor;
-    return _fromString(flavor);
+    if (kIsWeb) {
+      const flavor = String.fromEnvironment(_flavorKey, defaultValue: 'dev');
+      return _fromString(flavor);
+    }
+    return _fromString(appFlavor);
   }
 
   static AppFlavor _fromString(String? flavor) {

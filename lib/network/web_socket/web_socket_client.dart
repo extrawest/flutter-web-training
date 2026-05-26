@@ -1,5 +1,5 @@
-import 'package:flutter_bloc_project_starter/common/services/logger.dart';
-import 'package:flutter_bloc_project_starter/common/services/secure_cache.dart';
+import 'package:flutter_web_training/common/services/logger.dart';
+import 'package:flutter_web_training/common/services/secure_cache.dart';
 import 'package:web_socket_client/web_socket_client.dart';
 
 const String headerAccessToken = 'Authorization';
