@@ -11,6 +11,7 @@ import 'package:get_it/get_it.dart';
 import 'package:pub_semver/pub_semver.dart';
 
 import '../../features/posts/services/services.dart';
+import '../../network/interceptors/dummy_api_interceptor.dart';
 import '../../network/network.dart';
 import '../../network/refresh_token/dio_token_request_retrier.dart';
 
