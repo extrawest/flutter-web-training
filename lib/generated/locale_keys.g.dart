@@ -12,7 +12,7 @@ abstract class  LocaleKeys {
   static const theme = 'theme';
   static const plural = 'plural';
   static const fetch_posts = 'fetch_posts';
-  static const auto = 'auto';
+  static const system = 'system';
   static const light = 'light';
   static const dark = 'dark';
   static const resolution_aware_img = 'resolution_aware_img';

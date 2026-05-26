@@ -34,7 +34,7 @@ class CodegenLoader extends AssetLoader{
     "other": "Ви натиснули кнопку {} раз."
   },
   "fetch_posts": "Оновити пости",
-  "auto": "авто",
+  "system": "системна",
   "light": "світла",
   "dark": "темна",
   "resolution_aware_img": "Приклад використання зображення, яке враховує роздільну здатність екрану"
@@ -59,7 +59,7 @@ static const Map<String,dynamic> en_US = {
     "other": "You have pushed the button {} times."
   },
   "fetch_posts": "Fetch posts",
-  "auto": "auto",
+  "system": "system",
   "light": "light",
   "dark": "dark",
   "resolution_aware_img": "Example of resolution-aware image usage"

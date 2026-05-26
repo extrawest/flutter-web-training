@@ -19,7 +19,7 @@
   },
   "fetch_posts": "Fetch posts",
 
-  "auto": "auto",
+  "system": "system",
   "light": "light",
   "dark": "dark",
   "resolution_aware_img": "Example of resolution-aware image usage"

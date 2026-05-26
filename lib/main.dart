@@ -1,51 +1,26 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:provider/provider.dart';
-import 'package:flutter_web_training/app.dart';
-import 'package:flutter_web_training/theme/assets.dart';
-import 'package:flutter_web_training/view_models/theme_view_model.dart';
 
-import 'utils/application_utils.dart';
-import 'utils/logger.dart';
-
-const isProductionEnvKey = 'IS_PRODUCTION';
-const englishLocale = Locale('en', 'US');
-const ukrainianLocale = Locale('uk', 'UA');
-
-bool isProduction = false;
+import 'application.dart';
+import 'common/assets.dart';
+import 'common/services/services.dart';
+import 'common/widgets/widgets.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await EasyLocalization.ensureInitialized();
 
-  isProduction = const bool.fromEnvironment(isProductionEnvKey, defaultValue: false);
+  await AppBootstrapper().bootstrap();
 
-  if (isProduction) {
-    EasyLocalization.logger.enableBuildModes = [];
-  }
-
-  final themeViewModel = ThemeViewModel();
-  await themeViewModel.init();
-
-  setupLogger();
-
-  final credentials = await loadCredentials();
-
-  await SystemChrome.setPreferredOrientations([
-    DeviceOrientation.portraitDown,
-    DeviceOrientation.portraitUp,
-  ]);
-
-  final app = EasyLocalization(
-    supportedLocales: const [englishLocale, ukrainianLocale],
-    path: translationsFolderPath,
-    fallbackLocale: englishLocale,
-    child: ChangeNotifierProvider.value(
-      value: themeViewModel,
-      child: Application(credentials),
+  runApp(
+    EasyLocalization(
+      supportedLocales: LocalizationService.supportedLocales,
+      path: translationsFolderPath,
+      fallbackLocale: LocalizationService.englishLocale,
+      child: const RepositoriesHolder(
+        child: GlobalBlocProvider(
+          child: Application(),
+        ),
+      ),
     ),
   );
-
-  runApp(app);
 }

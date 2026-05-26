@@ -2,20 +2,36 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:http/http.dart' as http;
-import 'package:flutter_web_training/network/exception.dart';
-import 'package:flutter_web_training/utils/logger.dart';
-import 'package:flutter_web_training/utils/secure_storage_utils.dart';
+import 'package:dio/dio.dart';
+
+import '../common/services/services.dart';
+import 'network.dart';
 
 const String headerAccessToken = 'Authorization';
 
-class ApiClient {
-  final String apiDomain;
+abstract class ApiClient {
+  Future<dynamic> get(
+    String url, {
+    Map<String, String>? addHeaders,
+    Map<String, String>? params,
+  });
 
-  var headers = <String, String>{'Content-type': 'application/json'};
+  Future<dynamic> post(
+    String url,
+    String jsonBody, {
+    Map<String, String>? addHeaders,
+    Map<String, String>? params,
+  });
+}
 
-  ApiClient({required this.apiDomain});
+class ApiClientImpl extends ApiClient with SecureStorageMixin {
+  final Dio _dio;
 
+  final headers = <String, String>{'Content-type': 'application/json'};
+
+  ApiClientImpl({required Dio dio}) : _dio = dio;
+
+  @override
   Future<dynamic> get(
     String url, {
     Map<String, String>? addHeaders,
@@ -23,19 +39,25 @@ class ApiClient {
   }) async {
     dynamic responseJson;
     final updatedHeaders = await _setupHeaders(headers);
-
     try {
-      final uri = _buildUrl(url, params: params);
-      log.fine('[HTTP GET REQUEST: $uri, headers: $updatedHeaders]');
-      final response = await http.get(uri, headers: updatedHeaders);
-      log.fine('[HTTP GET RESPONSE: $uri, ${response.body}]');
+      log.fine('[HTTP GET REQUEST: $url, headers: $updatedHeaders]');
+      final Response<dynamic> response = await _dio.get(
+        url,
+        queryParameters: params,
+        options: Options(headers: updatedHeaders),
+      );
+      log.fine('[HTTP GET RESPONSE: $url, ${response.data}]');
       responseJson = _response(response);
+      log.fine('responseJson $responseJson');
     } on SocketException {
       throw FetchDataException('No Internet connection');
+    } on DioException catch (e) {
+      log.fine('DioException error e: $e');
     }
     return responseJson;
   }
 
+  @override
   Future<dynamic> post(
     String url,
     String jsonBody, {
@@ -46,29 +68,42 @@ class ApiClient {
     final updatedHeaders = await _setupHeaders(headers);
 
     try {
-      final uri = _buildUrl(url, params: params);
-      log.fine('[HTTP POST REQUEST: $uri, body: $jsonBody, headers: $updatedHeaders]');
-      final response = await http.post(uri, body: jsonBody, headers: updatedHeaders);
-      log.fine('[HTTP POST RESPONSE: $uri, ${response.body}]');
+      log.fine('[HTTP POST REQUEST: $url, headers: $updatedHeaders]');
+      final Response<dynamic> response = await _dio.post(
+        url,
+        queryParameters: params,
+        options: Options(headers: updatedHeaders),
+        data: jsonEncode(params),
+      );
+      log.fine('[HTTP POST RESPONSE: $url, ${response.data}]');
+
       responseJson = _response(response);
     } on SocketException {
       throw FetchDataException('No Internet connection');
+    } on DioException catch (e) {
+      log.fine('DioException error e: $e');
     }
     return responseJson;
   }
 
-  Future<dynamic> put(
+  Future<Map<String, dynamic>?> put(
     String url, {
     Map<String, String>? headers,
     Map<String, String>? params,
   }) async {
     dynamic responseJson;
     final updatedHeaders = await _setupHeaders(headers);
-    final uri = _buildUrl(url, params: params);
     try {
-      log.fine('[HTTP PUT REQUEST: $uri, headers: $headers]');
-      final response = await http.put(uri, headers: updatedHeaders);
-      log.fine('[HTTP PUT RESPONSE: $uri, headers: $updatedHeaders, body: ${response.body}]');
+      log.fine('[HTTP PUT REQUEST: $url, headers: $updatedHeaders]');
+      final response = await _dio.put<dynamic>(
+        url,
+        queryParameters: params,
+        options: Options(headers: updatedHeaders),
+        data: jsonEncode(params),
+      );
+      log.fine(
+        '[HTTP PUT RESPONSE: $url, headers: $updatedHeaders, body: ${response.data}]',
+      );
       responseJson = _response(response);
     } on SocketException {
       throw FetchDataException('No Internet connection');
@@ -76,19 +111,9 @@ class ApiClient {
     return responseJson;
   }
 
-  Uri _buildUrl(String url, {Map<String, String>? params}) {
-    log.fine('apiDomain $apiDomain');
-    Uri uri;
-    if (params != null) {
-      uri = Uri.https(apiDomain, url, params);
-    } else {
-      uri = Uri.https(apiDomain, url);
-    }
-    log.fine('uri $uri');
-    return uri;
-  }
-
-  Future<Map<String, String>> _setupHeaders(Map<String, String>? newHeaders) async {
+  Future<Map<String, String>> _setupHeaders(
+    Map<String, String>? newHeaders,
+  ) async {
     final updatedHeaders = <String, String>{};
 
     updatedHeaders.addAll(headers);
@@ -104,22 +129,23 @@ class ApiClient {
     return updatedHeaders;
   }
 
-  dynamic _response(http.Response response) {
+  dynamic _response(Response<dynamic> response) {
+    log.fine('response.statusCode ${response.statusCode}');
     switch (response.statusCode) {
       case 200:
-        final responseJson = json.decode(response.body.toString());
+        final responseJson = response.data;
         log.fine('responseJson $responseJson');
         return responseJson;
       case 400:
-        throw BadRequestException(response.body.toString());
+        throw BadRequestException(response.data);
       case 401:
       case 403:
-        throw UnauthorisedException(response.body.toString());
+        throw UnauthorisedException(response.data);
       case 500:
-
       default:
         throw FetchDataException(
-            'Error occurred while Communication with Server with StatusCode : ${response.statusCode}');
+          'Error occurred while Communication with Server with StatusCode : ${response.statusCode}',
+        );
     }
   }
 }

@@ -18,13 +18,3 @@ class NetworkResponse<T> {
 }
 
 enum Status { loading, completed, error, none }
-
-extension StatueExt on Status {
-  bool get isLoading => this == Status.loading;
-
-  bool get isCompleted => this == Status.completed;
-
-  bool get isError => this == Status.error;
-
-  bool get isNone => this == Status.none;
-}
