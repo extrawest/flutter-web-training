@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-
 import '../cubit/users_cubit.dart';
 import '../repositories/users_repository.dart';
 import '../widgets/user_card.dart';
@@ -11,19 +10,18 @@ class UsersScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // 1. Wrap the screen in a BlocProvider to implement the logic
     return BlocProvider(
       create: (context) => UsersCubit(
         usersRepository: context.read<UsersRepository>(),
       )..fetchUsers(),
       child: Scaffold(
+        backgroundColor: Theme.of(context).colorScheme.surface,
         appBar: AppBar(
-          title: const Text('Users List'),
-          centerTitle: true,
+          title: const Text('Community'),
+          elevation: 0,
         ),
         body: BlocBuilder<UsersCubit, UsersState>(
           builder: (context, state) {
-            // 2. BLoC state handling
             if (state.status == UsersStatus.loading) {
               return const Center(child: CircularProgressIndicator());
             }
@@ -33,48 +31,44 @@ class UsersScreen extends StatelessWidget {
             }
 
             if (state.status == UsersStatus.success) {
-              if (state.users.isEmpty) {
-                return const Center(child: Text('No users found.'));
-              }
-
-              // 3. Responsive layout using LayoutBuilder
               return LayoutBuilder(
                 builder: (context, constraints) {
-                  if (constraints.maxWidth > 700) {
-                    return GridView.builder(
-                      padding: const EdgeInsets.all(16),
-                      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                        maxCrossAxisExtent: 300,
-                        childAspectRatio: 0.8,
-                        crossAxisSpacing: 16,
-                        mainAxisSpacing: 16,
+                  final bool isWide = constraints.maxWidth > 800;
+
+                  return Center(
+                    child: Container(
+                      constraints: const BoxConstraints(maxWidth: 1200),
+                      child: isWide
+                          ? GridView.builder(
+                        padding: const EdgeInsets.all(24),
+                        gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                          maxCrossAxisExtent: 280,
+                          childAspectRatio: 0.85,
+                          crossAxisSpacing: 24,
+                          mainAxisSpacing: 24,
+                        ),
+                        itemCount: state.users.length,
+                        itemBuilder: (context, index) => UserCard(
+                          user: state.users[index],
+                          onTap: () => context.push('/user/${state.users[index].id}'),
+                          isGrid: true,
+                        ),
+                      )
+                          : ListView.separated(
+                        padding: const EdgeInsets.all(16),
+                        itemCount: state.users.length,
+                        separatorBuilder: (_, __) => const SizedBox(height: 12),
+                        itemBuilder: (context, index) => UserCard(
+                          user: state.users[index],
+                          onTap: () => context.push('/user/${state.users[index].id}'),
+                          isGrid: false,
+                        ),
                       ),
-                      itemCount: state.users.length,
-                      itemBuilder: (context, index) {
-                        final user = state.users[index];
-                        return UserCard(
-                          user: user,
-                          onTap: () => context.push('/user/${user.id}'),
-                        );
-                      },
-                    );
-                  } else {
-                    return ListView.builder(
-                      padding: const EdgeInsets.all(8),
-                      itemCount: state.users.length,
-                      itemBuilder: (context, index) {
-                        final user = state.users[index];
-                        return UserCard(
-                          user: user,
-                          onTap: () => context.push('/user/${user.id}'),
-                        );
-                      },
-                    );
-                  }
+                    ),
+                  );
                 },
               );
             }
-
             return const SizedBox();
           },
         ),
