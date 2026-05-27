@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_web_training/common/utils/image_proxy_url.dart';
+
 import '../models/user_post.dart';
 
 class UserPostCard extends StatelessWidget {
@@ -18,7 +20,7 @@ class UserPostCard extends StatelessWidget {
           AspectRatio(
             aspectRatio: 16 / 9,
             child: Image.network(
-              post.image,
+              proxiedImageUrl(post.image),
               fit: BoxFit.cover,
               errorBuilder: (_, __, ___) => Container(color: Colors.grey[300]),
             ),

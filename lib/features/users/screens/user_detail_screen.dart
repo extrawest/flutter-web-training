@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_web_training/common/utils/image_proxy_url.dart';
 import 'package:go_router/go_router.dart';
 
 import '../cubit/user_detail_cubit.dart';
@@ -40,7 +41,7 @@ class UserDetailScreen extends StatelessWidget {
                       children: [
                         CircleAvatar(
                           radius: 70,
-                          backgroundImage: NetworkImage(user.picture),
+                          backgroundImage: NetworkImage(proxiedImageUrl(user.picture)),
                         ),
                         const SizedBox(height: 20),
                         Text(
