@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_web_training/common/screens/open_source_licenses_screen.dart';
@@ -115,18 +117,19 @@ void setupRouterListener() {
     }
     _lastTrackedLocation = location;
 
-    FirebaseAnalytics.instance.logScreenView(
+    unawaited(_trackRoute(location));
+  });
+}
+
+Future<void> _trackRoute(String location) async {
+  try {
+    await FirebaseAnalytics.instance.logScreenView(
       screenName: location,
       screenClass: location,
     );
-    FirebaseAnalytics.instance.logEvent(
-      name: 'web_route_change',
-      parameters: <String, Object>{
-        'route': location,
-        'debug_mode': 1,
-      },
-    );
-  });
+  } catch (e, st) {
+    debugPrint('Analytics logScreenView failed: $e\n$st');
+  }
 }
 
 class _TransitionPage extends CustomTransitionPage<dynamic> {
