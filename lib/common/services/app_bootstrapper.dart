@@ -1,5 +1,7 @@
 // import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_strategy/url_strategy.dart';
@@ -18,7 +20,17 @@ class AppBootstrapper {
     flutterFlavor = await AppFlavor.fromAppFlavor();
 
     await InjectorModule.inject();
-    await Firebase.initializeApp(options: flutterFlavor.getFirebaseOptions);
+
+    final firebaseOptions = flutterFlavor.getFirebaseOptions;
+    await Firebase.initializeApp(options: firebaseOptions);
+
+    if (kIsWeb) {
+      await FirebaseAnalytics.instance.setAnalyticsCollectionEnabled(true);
+    }
+
+    debugPrint(
+      'Firebase Analytics initialized with ID: ${firebaseOptions.measurementId}',
+    );
 
     await LocalizationService().initialize();
     await ThemeBox().initialize();

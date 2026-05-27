@@ -1,3 +1,4 @@
+import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_web_training/common/screens/open_source_licenses_screen.dart';
 import 'package:flutter_web_training/common/screens/screens.dart';
@@ -7,13 +8,11 @@ import 'package:flutter_web_training/features/users/screens/user_detail_screen.d
 import 'package:flutter_web_training/features/users/screens/user_posts_screen.dart';
 import 'package:go_router/go_router.dart';
 
-// Константы путей
 const String splashRoute = '/splash';
 const String homeRoute = '/';
 const String usersRoute = '/users';
 const String postsRoute = '/posts';
 
-// Динамические пути для Users
 const String userDetailRoute = '/user/:userId';
 const String userPostsSubRoute = 'posts';
 
@@ -23,8 +22,11 @@ const String appUpdateRequiredRoute = '/app-update-required-route';
 final goRouter = GoRouter(
   initialLocation: splashRoute,
   errorBuilder: (context, state) => ErrorScreen(state.error),
+  observers: [
+    FirebaseAnalyticsObserver(analytics: FirebaseAnalytics.instance),
+  ],
+
   routes: [
-    // 1. Сплеш-скрин
     GoRoute(
       path: splashRoute,
       pageBuilder: (context, state) => _TransitionPage(
@@ -33,9 +35,6 @@ final goRouter = GoRouter(
       ),
     ),
 
-    // 2. Главный экран (Shell/Hub)
-    // Мы задействуем его для путей "/" и "/users" и "/posts",
-    // так как HomeScreen сам решает какой контент показать внутри Row
     GoRoute(
       path: homeRoute,
       pageBuilder: (context, state) => _TransitionPage(
@@ -60,7 +59,6 @@ final goRouter = GoRouter(
       ),
     ),
 
-    // 3. Детали пользователя и его посты (Иерархические роуты)
     GoRoute(
       path: userDetailRoute, // /user/:userId
       pageBuilder: (context, state) {
@@ -71,7 +69,6 @@ final goRouter = GoRouter(
         );
       },
       routes: [
-        // Вложенный роут: /user/:userId/posts
         GoRoute(
           path: userPostsSubRoute,
           pageBuilder: (context, state) {
@@ -85,7 +82,6 @@ final goRouter = GoRouter(
       ],
     ),
 
-    // 4. Служебные экраны
     GoRoute(
       path: openSourceLicensesPageRoute,
       pageBuilder: (context, state) => _TransitionPage(
@@ -103,7 +99,36 @@ final goRouter = GoRouter(
   ],
 );
 
-// Твоя кастомная анимация перехода (Fade)
+bool _routerListenerAttached = false;
+String? _lastTrackedLocation;
+
+void setupRouterListener() {
+  if (_routerListenerAttached) {
+    return;
+  }
+  _routerListenerAttached = true;
+
+  goRouter.routerDelegate.addListener(() {
+    final String location = goRouter.routerDelegate.currentConfiguration.last.matchedLocation;
+    if (_lastTrackedLocation == location) {
+      return;
+    }
+    _lastTrackedLocation = location;
+
+    FirebaseAnalytics.instance.logScreenView(
+      screenName: location,
+      screenClass: location,
+    );
+    FirebaseAnalytics.instance.logEvent(
+      name: 'web_route_change',
+      parameters: <String, Object>{
+        'route': location,
+        'debug_mode': 1,
+      },
+    );
+  });
+}
+
 class _TransitionPage extends CustomTransitionPage<dynamic> {
   _TransitionPage({super.key, required super.child})
       : super(
