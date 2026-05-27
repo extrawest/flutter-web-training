@@ -1,21 +1,18 @@
-import 'package:firebase_core/firebase_core.dart';
-import 'package:flutter/foundation.dart';
+import 'package:firebase_core/firebase_core.dart' show FirebaseOptions;
+import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb, TargetPlatform;
 
-/// Placeholder for Web training. Run `configure_envs_dev.sh` for real mobile config.
 class DefaultFirebaseOptions {
   static FirebaseOptions get currentPlatform {
-    if (kIsWeb) {
-      return web;
-    }
-    throw UnsupportedError(
-      'Generate dev Firebase options: sh ./configure_envs_dev.sh',
-    );
+    return web;
   }
 
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'dev-placeholder',
-    appId: '1:000000000000:web:0000000000000000000000',
-    messagingSenderId: '000000000000',
-    projectId: 'flutter-web-training-dev',
+    apiKey: 'AIzaSyClgNDPZb-g4oWPWw_Y0HAOeInxfA6bhhk',
+    appId: '1:962335325387:web:59f5f5e3172ff56bf0af4e',
+    messagingSenderId: '962335325387',
+    projectId: 'web-training-dev',
+    authDomain: 'web-training-dev.firebaseapp.com',
+    storageBucket: 'web-training-dev.firebasestorage.app',
+    measurementId: 'G-1YPT817143',
   );
 }
