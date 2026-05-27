@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_web_training/common/utils/image_proxy_url.dart';
+
 import '../models/user.dart';
 
 class UserCard extends StatelessWidget {
@@ -39,7 +41,7 @@ class UserCard extends StatelessWidget {
             tag: 'user-${user.id}',
             child: CircleAvatar(
               radius: 45,
-              backgroundImage: NetworkImage(user.picture),
+              backgroundImage: NetworkImage(proxiedImageUrl(user.picture)),
               backgroundColor: Theme.of(context).colorScheme.primaryContainer,
             ),
           ),
@@ -77,7 +79,7 @@ class UserCard extends StatelessWidget {
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       leading: CircleAvatar(
         radius: 25,
-        backgroundImage: NetworkImage(user.picture),
+        backgroundImage: NetworkImage(proxiedImageUrl(user.picture)),
       ),
       title: Text(user.fullName, style: const TextStyle(fontWeight: FontWeight.bold)),
       subtitle: Text(user.title),
