@@ -4,7 +4,6 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_web_training/common/services/services.dart';
 import 'package:flutter_web_training/common/utils/app_utils.dart';
-import 'package:flutter_web_training/features/app_update/mixin/app_version_mixin.dart';
 import 'package:flutter_web_training/features/web_socket/services/web_socket_service.dart';
 import 'package:flutter_web_training/network/web_socket/web_socket_client.dart';
 import 'package:get_it/get_it.dart';
@@ -25,8 +24,7 @@ class InjectorModule {
     final credentials = await loadCredentials();
     GetIt.I.registerLazySingleton<Credentials>(() => credentials);
 
-    final literalAppVersion = await getApplicationVersion();
-    final currentAppVersion = Version.parse(literalAppVersion ?? AppVersionMixin.minFallbackVersion);
+    final currentAppVersion = parseAppVersion(await getApplicationVersion());
     GetIt.I.registerLazySingleton<Version>(() => currentAppVersion);
 
     final dio = await _DioBootstrapper().setupDio(credentials: credentials);

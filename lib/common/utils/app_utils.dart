@@ -1,9 +1,26 @@
 import 'package:flutter_web_training/common/services/app_bootstrapper.dart';
+import 'package:flutter_web_training/features/app_update/mixin/app_version_mixin.dart';
+import 'package:pub_semver/pub_semver.dart';
 
 import '../assets.dart';
 import '../services/credentials_loader.dart';
 import '../services/logger.dart';
 import 'app_flavor.dart';
+
+Version parseAppVersion(String? literal) {
+  final raw = literal?.trim();
+  if (raw == null || raw.isEmpty) {
+    return Version.parse(AppVersionMixin.minFallbackVersion);
+  }
+
+  final semver = (raw.startsWith('v') || raw.startsWith('V')) ? raw.substring(1) : raw;
+
+  try {
+    return Version.parse(semver);
+  } catch (_) {
+    return Version.parse(AppVersionMixin.minFallbackVersion);
+  }
+}
 
 Future<Credentials> loadCredentials() async {
   try {
