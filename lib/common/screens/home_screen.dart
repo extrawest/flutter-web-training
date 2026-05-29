@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_web_training/common/router.dart';
+import 'package:flutter_web_training/common/widgets/sentry_debug_panel.dart';
 import 'package:flutter_web_training/features/users/screens/users_screen.dart';
 import 'package:go_router/go_router.dart';
 
@@ -51,6 +52,7 @@ class HomeScreen extends StatelessWidget {
           selected: location == postsRoute,
           onTap: () => context.go(postsRoute),
         ),
+        const SentryDebugPanel(),
       ],
       ),
     );
