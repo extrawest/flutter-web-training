@@ -1,59 +1,56 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_web_training/common/router.dart';
-import 'package:flutter_web_training/common/widgets/sentry_debug_panel.dart';
+import 'package:flutter_web_training/common/widgets/app_shell/app_sidebar.dart';
 import 'package:flutter_web_training/features/users/screens/users_screen.dart';
 import 'package:go_router/go_router.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
+  static const _desktopBreakpoint = 600.0;
+  static const _sidebarWidth = 260.0;
+
   @override
   Widget build(BuildContext context) {
     final location = GoRouterState.of(context).matchedLocation;
-    final isDesktop = MediaQuery.of(context).size.width > 600;
+    final isDesktop = MediaQuery.sizeOf(context).width > _desktopBreakpoint;
+    final colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
-      appBar: isDesktop ? null : AppBar(title: const Text('DummyAPI')),
-      drawer: isDesktop ? null : Drawer(child: _buildMenu(context, location)),
+      backgroundColor: colorScheme.surface,
+      appBar: isDesktop
+          ? null
+          : AppBar(
+              title: const Text('Flutter Web Training'),
+              leading: Builder(
+                builder: (context) => IconButton(
+                  icon: const Icon(Icons.menu_rounded),
+                  onPressed: () => Scaffold.of(context).openDrawer(),
+                ),
+              ),
+            ),
+      drawer: isDesktop
+          ? null
+          : Drawer(
+              child: AppSidebar(currentLocation: location),
+            ),
       body: Row(
         children: [
           if (isDesktop)
-            Material(
-              color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
-              child: SizedBox(
-                width: 250,
-                child: _buildMenu(context, location),
+            Container(
+              width: _sidebarWidth,
+              decoration: BoxDecoration(
+                color: colorScheme.surfaceContainerHighest,
+                border: Border(
+                  right: BorderSide(
+                    color: colorScheme.onSurface.withValues(alpha: 0.08),
+                  ),
+                ),
               ),
+              child: AppSidebar(currentLocation: location),
             ),
-          const VerticalDivider(width: 1),
-          Expanded(
-            child: _buildContent(location),
-          ),
+          Expanded(child: _buildContent(location)),
         ],
-      ),
-    );
-  }
-
-  Widget _buildMenu(BuildContext context, String location) {
-    return Material(
-      color: Colors.transparent,
-      child: ListView(
-      children: [
-        const DrawerHeader(child: Center(child: Text('DUMMY API WEB'))),
-        ListTile(
-          leading: const Icon(Icons.people),
-          title: const Text('Users'),
-          selected: location == usersRoute || location == homeRoute,
-          onTap: () => context.go(usersRoute),
-        ),
-        ListTile(
-          leading: const Icon(Icons.article),
-          title: const Text('Posts'),
-          selected: location == postsRoute,
-          onTap: () => context.go(postsRoute),
-        ),
-        const SentryDebugPanel(),
-      ],
       ),
     );
   }

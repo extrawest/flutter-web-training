@@ -1,11 +1,11 @@
 {
-    "name": "flutter_bloc_project_starter",
-    "short_name": "flutter_bloc_project_starter",
+    "name": "Flutter Web Training",
+    "short_name": "Web Training",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project with BLoC state management solution",
+    "description": "Flutter Web training project",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

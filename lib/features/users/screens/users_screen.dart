@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_web_training/common/widgets/skeleton/users_list_skeleton.dart';
 import 'package:go_router/go_router.dart';
 import '../cubit/users_cubit.dart';
 import '../repositories/users_repository.dart';
@@ -23,7 +24,7 @@ class UsersScreen extends StatelessWidget {
         body: BlocBuilder<UsersCubit, UsersState>(
           builder: (context, state) {
             if (state.status == UsersStatus.loading) {
-              return const Center(child: CircularProgressIndicator());
+              return const UsersListSkeleton();
             }
 
             if (state.status == UsersStatus.failure) {

@@ -74,11 +74,11 @@ android {
         create("dev") {
             dimension = "env"
             applicationIdSuffix = ".dev"
-            resValue("string", "app_name", "[DEV] Flutter BLoC Starter")
+            resValue("string", "app_name", "[DEV] Flutter Web Training")
         }
         create("prod") {
             dimension = "env"
-            resValue("string", "app_name", "Flutter BLoC Starter")
+            resValue("string", "app_name", "Flutter Web Training")
         }
     }
 }
