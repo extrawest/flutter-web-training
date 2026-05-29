@@ -42,11 +42,19 @@ workflows:
         script: flutter pub get
       - name: Create prod credentials
         script: sh ./scripts/write_credentials_for_ci.sh prod
+      - name: Install Sentry CLI
+        script: curl -sL https://sentry.io/get-cli/ | bash
       - name: Build Web (Prod)
         script: |
-          flutter build web --release --dart-define=FLAVOR=prod --build-name=$CM_TAG
+          flutter build web --release \
+            --dart-define=FLAVOR=prod \
+            --dart-define=SENTRY_RELEASE=$CM_TAG \
+            --source-maps \
+            --build-name=$CM_TAG
       - name: Verify prod config in build
         script: sh ./scripts/write_credentials_for_ci.sh prod verify
+      - name: Upload Sentry release and source maps
+        script: ./scripts/sentry_release.sh "$CM_TAG"
       - name: Deploy to Firebase Hosting Prod
         script: |
           firebase deploy --only hosting --project web-training-prod --token "$FIREBASE_TOKEN"

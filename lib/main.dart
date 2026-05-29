@@ -14,19 +14,26 @@ Future<void> main() async {
 
   final dsn = await loadSentryDsn();
   const environment = String.fromEnvironment('FLAVOR', defaultValue: 'dev');
+  const release = String.fromEnvironment('SENTRY_RELEASE');
 
-  await SentryFlutter.init(
-    (options) {
-      if (dsn != null) {
+  if (dsn != null && dsn.isNotEmpty) {
+    await SentryFlutter.init(
+      (options) {
         options.dsn = dsn;
         options.environment = environment;
+        if (release.isNotEmpty) {
+          options.release = release;
+        }
         options.tracesSampleRate = kReleaseMode ? 0.2 : 1.0;
         options.enableLogs = true;
         SentryService.markEnabled();
-      }
-    },
-    appRunner: _runApp,
-  );
+      },
+      appRunner: _runApp,
+    );
+    return;
+  }
+
+  await _runApp();
 }
 
 Future<void> _runApp() async {
