@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_web_training/common/services/sentry_service.dart';
 import 'package:flutter_web_training/common/screens/open_source_licenses_screen.dart';
 import 'package:flutter_web_training/common/screens/screens.dart';
 import 'package:flutter_web_training/common/screens/splash_screen.dart';
@@ -128,6 +129,7 @@ Future<void> _trackRoute(String location) async {
       screenClass: location,
     );
   } catch (e, st) {
+    await SentryService.captureException(e, st, method: '_trackRoute');
     debugPrint('Analytics logScreenView failed: $e\n$st');
   }
 }
