@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import 'application.dart';
 import 'common/assets.dart';
+import 'common/router.dart';
 import 'common/services/services.dart';
 import 'common/widgets/widgets.dart';
 
@@ -10,6 +11,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   await AppBootstrapper().bootstrap();
+  setupRouterListener();
 
   runApp(
     EasyLocalization(

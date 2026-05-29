@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter_bloc_project_starter/network/api_client.dart';
+import 'package:flutter_web_training/network/api_client.dart';
 
 import '../../../common/services/logger.dart';
 import '../models/search_result.dart';

@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_bloc_project_starter/features/app_update/cubit/app_version_cubit.dart';
+import 'package:flutter_web_training/features/app_update/cubit/app_version_cubit.dart';
 import 'package:get_it/get_it.dart';
 import 'package:pub_semver/pub_semver.dart';
 
 import '../../common/di/injector_module.dart';
 import '../../features/posts/posts.dart';
+import '../../features/users/repositories/users_repository.dart';
 
 class RepositoriesHolder extends StatelessWidget {
   final Widget child;
@@ -28,6 +29,12 @@ class RepositoriesHolder extends StatelessWidget {
         RepositoryProvider<PostsRepository>(
           create: (context) => PostsRepositoryImpl(
             postsApiService: InjectorModule.locator(),
+          ),
+        ),
+        // Внутри MultiRepositoryProvider -> providers
+        RepositoryProvider<UsersRepository>(
+          create: (context) => UsersRepositoryImpl(
+            usersApiService: InjectorModule.locator(), // Берем сервис из GetIt
           ),
         ),
       ],

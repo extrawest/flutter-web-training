@@ -1,43 +1,34 @@
+import 'dart:async';
+
+import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc_project_starter/common/screens/open_source_licenses_screen.dart';
-import 'package:flutter_bloc_project_starter/common/screens/splash_screen.dart';
-import 'package:flutter_bloc_project_starter/features/app_update/screens/app_update_required_screen.dart';
-import 'package:flutter_bloc_project_starter/features/posts/posts.dart';
+import 'package:flutter_web_training/common/screens/open_source_licenses_screen.dart';
+import 'package:flutter_web_training/common/screens/screens.dart';
+import 'package:flutter_web_training/common/screens/splash_screen.dart';
+import 'package:flutter_web_training/features/app_update/screens/app_update_required_screen.dart';
+import 'package:flutter_web_training/features/users/screens/user_detail_screen.dart';
+import 'package:flutter_web_training/features/users/screens/user_posts_screen.dart';
 import 'package:go_router/go_router.dart';
 
-import 'screens/screens.dart';
-import 'widgets/widgets.dart';
-
-/* * * * * * * * * * * *
-*
-* /home
-* /pages
-*     /pages/1
-*     /pages/2
-*     ...
-*     /pages/test
-*
-* * * * * * * * * * * */
-const String homeRoute = '/';
 const String splashRoute = '/splash';
-const String pagesRoute = '/pages';
+const String homeRoute = '/';
+const String usersRoute = '/users';
 const String postsRoute = '/posts';
-const String pagesDynamicRoute = ':id';
-const String firstPageRoute = '/pages/1';
+
+const String userDetailRoute = '/user/:userId';
+const String userPostsSubRoute = 'posts';
+
 const String openSourceLicensesPageRoute = '/open-source-licenses';
 const String appUpdateRequiredRoute = '/app-update-required-route';
 
 final goRouter = GoRouter(
   initialLocation: splashRoute,
   errorBuilder: (context, state) => ErrorScreen(state.error),
+  observers: [
+    FirebaseAnalyticsObserver(analytics: FirebaseAnalytics.instance),
+  ],
+
   routes: [
-    GoRoute(
-      path: homeRoute,
-      pageBuilder: (context, state) => _TransitionPage(
-        key: state.pageKey,
-        child: const HomeScreen(),
-      ),
-    ),
     GoRoute(
       path: splashRoute,
       pageBuilder: (context, state) => _TransitionPage(
@@ -45,44 +36,54 @@ final goRouter = GoRouter(
         child: const SplashScreen(),
       ),
     ),
+
+    GoRoute(
+      path: homeRoute,
+      pageBuilder: (context, state) => _TransitionPage(
+        key: state.pageKey,
+        child: const HomeScreen(),
+      ),
+    ),
+
+    GoRoute(
+      path: usersRoute,
+      pageBuilder: (context, state) => _TransitionPage(
+        key: state.pageKey,
+        child: const HomeScreen(),
+      ),
+    ),
+
     GoRoute(
       path: postsRoute,
       pageBuilder: (context, state) => _TransitionPage(
         key: state.pageKey,
-        child: const PostsScreen(),
+        child: const HomeScreen(),
       ),
-      routes: <RouteBase>[
-        GoRoute(
-          path: pagesDynamicRoute,
-          // builder: (BuildContext context, GoRouterState state) {
-          //   return const PageWidget();
-          // },
-          pageBuilder: (context, state) => _TransitionPage(
-            key: state.pageKey,
-            child: const PageWidget(),
-          ),
-        ),
-      ],
     ),
+
     GoRoute(
-      path: pagesRoute,
-      pageBuilder: (context, state) => _TransitionPage(
-        key: state.pageKey,
-        child: const PagesListScreen(),
-      ),
-      routes: <RouteBase>[
+      path: userDetailRoute, // /user/:userId
+      pageBuilder: (context, state) {
+        final userId = state.pathParameters['userId'] ?? '';
+        return _TransitionPage(
+          key: state.pageKey,
+          child: UserDetailScreen(userId: userId),
+        );
+      },
+      routes: [
         GoRoute(
-          path: pagesDynamicRoute,
-          // builder: (BuildContext context, GoRouterState state) {
-          //   return const PageWidget();
-          // },
-          pageBuilder: (context, state) => _TransitionPage(
-            key: state.pageKey,
-            child: const PageWidget(),
-          ),
+          path: userPostsSubRoute,
+          pageBuilder: (context, state) {
+            final userId = state.pathParameters['userId'] ?? '';
+            return _TransitionPage(
+              key: state.pageKey,
+              child: UserPostsScreen(userId: userId),
+            );
+          },
         ),
       ],
     ),
+
     GoRoute(
       path: openSourceLicensesPageRoute,
       pageBuilder: (context, state) => _TransitionPage(
@@ -100,12 +101,41 @@ final goRouter = GoRouter(
   ],
 );
 
+bool _routerListenerAttached = false;
+String? _lastTrackedLocation;
+
+void setupRouterListener() {
+  if (_routerListenerAttached) {
+    return;
+  }
+  _routerListenerAttached = true;
+
+  goRouter.routerDelegate.addListener(() {
+    final String location = goRouter.routerDelegate.currentConfiguration.last.matchedLocation;
+    if (_lastTrackedLocation == location) {
+      return;
+    }
+    _lastTrackedLocation = location;
+
+    unawaited(_trackRoute(location));
+  });
+}
+
+Future<void> _trackRoute(String location) async {
+  try {
+    await FirebaseAnalytics.instance.logScreenView(
+      screenName: location,
+      screenClass: location,
+    );
+  } catch (e, st) {
+    debugPrint('Analytics logScreenView failed: $e\n$st');
+  }
+}
+
 class _TransitionPage extends CustomTransitionPage<dynamic> {
   _TransitionPage({super.key, required super.child})
       : super(
-          transitionsBuilder: (context, animation, secondaryAnimation, child) =>
-              FadeTransition(opacity: animation, child: child),
-          // create your own or use an existing one
-          // ScaleTransition(scale: animation, child: child),
-        );
+    transitionsBuilder: (context, animation, secondaryAnimation, child) =>
+        FadeTransition(opacity: animation, child: child),
+  );
 }

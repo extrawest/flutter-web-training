@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:dio/dio.dart';
 
@@ -49,9 +48,10 @@ class ApiClientImpl extends ApiClient with SecureStorageMixin {
       log.fine('[HTTP GET RESPONSE: $url, ${response.data}]');
       responseJson = _response(response);
       log.fine('responseJson $responseJson');
-    } on SocketException {
-      throw FetchDataException('No Internet connection');
     } on DioException catch (e) {
+      if (e.type == DioExceptionType.connectionError) {
+        throw FetchDataException('No Internet connection');
+      }
       log.fine('DioException error e: $e');
     }
     return responseJson;
@@ -78,9 +78,10 @@ class ApiClientImpl extends ApiClient with SecureStorageMixin {
       log.fine('[HTTP POST RESPONSE: $url, ${response.data}]');
 
       responseJson = _response(response);
-    } on SocketException {
-      throw FetchDataException('No Internet connection');
     } on DioException catch (e) {
+      if (e.type == DioExceptionType.connectionError) {
+        throw FetchDataException('No Internet connection');
+      }
       log.fine('DioException error e: $e');
     }
     return responseJson;
@@ -105,8 +106,11 @@ class ApiClientImpl extends ApiClient with SecureStorageMixin {
         '[HTTP PUT RESPONSE: $url, headers: $updatedHeaders, body: ${response.data}]',
       );
       responseJson = _response(response);
-    } on SocketException {
-      throw FetchDataException('No Internet connection');
+    } on DioException catch (e) {
+      if (e.type == DioExceptionType.connectionError) {
+        throw FetchDataException('No Internet connection');
+      }
+      rethrow;
     }
     return responseJson;
   }

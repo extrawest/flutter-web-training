@@ -1,6 +1,5 @@
-import 'dart:io';
-
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 
 import '../common/services/services.dart';
 import 'dio_connectivity_request_retrier.dart';
@@ -39,6 +38,10 @@ class RetryOnConnectionChangeInterceptor extends Interceptor {
   }
 
   bool _shouldRetry(DioException err) {
-    return err.type == DioExceptionType.unknown && err.error != null && err.error is SocketException;
+    if (kIsWeb) {
+      return err.type == DioExceptionType.connectionError;
+    }
+    return err.type == DioExceptionType.unknown ||
+        err.type == DioExceptionType.connectionError;
   }
 }

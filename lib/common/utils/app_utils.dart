@@ -1,4 +1,4 @@
-import 'package:flutter_bloc_project_starter/common/services/app_bootstrapper.dart';
+import 'package:flutter_web_training/common/services/app_bootstrapper.dart';
 
 import '../assets.dart';
 import '../services/credentials_loader.dart';

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc_project_starter/common/router.dart';
+import 'package:flutter_web_training/common/router.dart';
 import 'package:go_router/go_router.dart';
 
 class PagesListScreen extends StatelessWidget {
@@ -14,9 +14,9 @@ class PagesListScreen extends StatelessWidget {
           children: [
             FilledButton(
               onPressed: () {
-                context.push(firstPageRoute);
+                context.push(usersRoute);
               },
-              child: const Text('Go to $firstPageRoute'),
+              child: const Text('Go to users'),
             ),
             const SizedBox(height: 8),
             FilledButton(
