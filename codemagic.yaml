@@ -36,6 +36,7 @@ workflows:
     environment:
       groups:
         - firebase
+        - sentry
       flutter: stable
     scripts:
       - name: Get Flutter packages
@@ -55,6 +56,15 @@ workflows:
         script: sh ./scripts/write_credentials_for_ci.sh prod verify
       - name: Upload Sentry release and source maps
         script: |
+          if [ -z "${SENTRY_AUTH_TOKEN:-}" ]; then
+            echo "ERROR: SENTRY_AUTH_TOKEN is not set on CI."
+            echo "Codemagic → Environment variables → create/use group 'sentry' (or 'firebase'):"
+            echo "  Variable name: SENTRY_AUTH_TOKEN"
+            echo "  Value: Sentry → Settings → Auth Tokens → your token"
+            echo "  Mark as Secure"
+            echo "Prod workflow uses groups: firebase, sentry (see codemagic.yaml)."
+            exit 1
+          fi
           export SENTRY_ORG="${SENTRY_ORG:-web-training}"
           export SENTRY_PROJECT="${SENTRY_PROJECT:-web-training}"
           ./scripts/sentry_release.sh "$CM_TAG"
