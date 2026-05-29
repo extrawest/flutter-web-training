@@ -1,0 +1,44 @@
+workflows:
+  web-dev-workflow:
+    name: Flutter Web Dev (Preview Channel)
+    instance_type: mac_mini_m1
+    max_build_duration: 30
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: 'master'
+          include: true
+    environment:
+      groups:
+        - firebase
+      flutter: stable
+    scripts:
+      - name: Get Flutter packages
+        script: flutter pub get
+      - name: Build Web (Dev)
+        script: flutter build web --release --dart-define=FLAVOR=dev
+      - name: Deploy to Firebase Hosting Preview
+        script: |
+          firebase hosting:channel:deploy dev-preview --expires 7d --project web-training-dev --token "$FIREBASE_TOKEN"
+
+  web-prod-workflow:
+    name: Flutter Web Prod (Release)
+    instance_type: mac_mini_m1
+    max_build_duration: 30
+    triggering:
+      events:
+        - tag
+    environment:
+      groups:
+        - firebase
+      flutter: stable
+    scripts:
+      - name: Get Flutter packages
+        script: flutter pub get
+      - name: Build Web (Prod)
+        script: |
+          flutter build web --release --dart-define=FLAVOR=prod --build-name=$CM_TAG
+      - name: Deploy to Firebase Hosting Prod
+        script: |
+          firebase deploy --only hosting --project web-training-prod --token "$FIREBASE_TOKEN"
