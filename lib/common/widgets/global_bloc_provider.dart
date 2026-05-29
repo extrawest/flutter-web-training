@@ -23,6 +23,7 @@ class GlobalBlocProvider extends StatelessWidget {
     return MultiBlocProvider(
       providers: [
         // Add here your BLoC/Cubits you are about to use through multiple screens
+
         BlocProvider(
           create: (context) => ThemeBloc(Hive.box(ThemeBox.name))..add(const InitTheme()),
         ),
