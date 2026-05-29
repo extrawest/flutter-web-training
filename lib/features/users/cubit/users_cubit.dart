@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_web_training/common/services/sentry_service.dart';
 
 import '../models/user.dart';
 import '../repositories/users_repository.dart';
@@ -17,7 +18,8 @@ class UsersCubit extends Cubit<UsersState> {
     try {
       final users = await usersRepository.getUsers();
       emit(state.copyWith(status: UsersStatus.success, users: users));
-    } catch (e) {
+    } catch (e, st) {
+      await SentryService.captureException(e, st, method: 'UsersCubit.fetchUsers');
       emit(state.copyWith(
         status: UsersStatus.failure,
         errorMessage: e.toString(),

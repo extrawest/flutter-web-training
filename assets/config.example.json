@@ -1,0 +1,6 @@
+{
+  "appName": "[DEV] Web Training",
+  "apiBaseUrl": "https://dummyapi.io/data/v1",
+  "appId": "your-dummyapi-app-id",
+  "sentryDsn": "https://YOUR_KEY@oYOUR_ORG.ingest.de.sentry.io/YOUR_PROJECT"
+}
