@@ -17,9 +17,11 @@ workflows:
       - name: Get Flutter packages
         script: flutter pub get
       - name: Create dev credentials
-        script: echo "$CONFIG_DEVELOPMENT_JSON" > assets/config_development.json
+        script: sh ./scripts/write_credentials_for_ci.sh dev
       - name: Build Web (Dev)
         script: flutter build web --release --dart-define=FLAVOR=dev
+      - name: Verify dev config in build
+        script: sh ./scripts/write_credentials_for_ci.sh dev verify
       - name: Deploy to Firebase Hosting Preview
         script: |
           firebase hosting:channel:deploy dev-preview --expires 7d --project web-training-dev --token "$FIREBASE_TOKEN"
@@ -39,10 +41,12 @@ workflows:
       - name: Get Flutter packages
         script: flutter pub get
       - name: Create prod credentials
-        script: echo "$CONFIG_PRODUCTION_JSON" > assets/config_production.json
+        script: sh ./scripts/write_credentials_for_ci.sh prod
       - name: Build Web (Prod)
         script: |
           flutter build web --release --dart-define=FLAVOR=prod --build-name=$CM_TAG
+      - name: Verify prod config in build
+        script: sh ./scripts/write_credentials_for_ci.sh prod verify
       - name: Deploy to Firebase Hosting Prod
         script: |
           firebase deploy --only hosting --project web-training-prod --token "$FIREBASE_TOKEN"
