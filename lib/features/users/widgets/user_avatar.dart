@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_web_training/common/utils/image_proxy_url.dart';
 
 import '../models/user.dart';
+import '../utils/user_seed_colors.dart';
 import 'user_initials.dart';
 
 class UserAvatar extends StatelessWidget {
@@ -54,7 +55,7 @@ class UserAvatarFallback extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final gradientColors = _avatarGradientColors(colorScheme, user.id);
+    final gradientColors = seedGradientColors(colorScheme, user.id);
 
     return Container(
       width: size,
@@ -79,15 +80,4 @@ class UserAvatarFallback extends StatelessWidget {
       ),
     );
   }
-}
-
-List<Color> _avatarGradientColors(ColorScheme scheme, String seed) {
-  final palette = <List<Color>>[
-    [scheme.primary, scheme.secondary],
-    [const Color(0xFF6366F1), const Color(0xFF8B5CF6)],
-    [const Color(0xFF0EA5E9), const Color(0xFF6366F1)],
-    [const Color(0xFF14B8A6), const Color(0xFF3B82F6)],
-  ];
-
-  return palette[seed.hashCode.abs() % palette.length];
 }
