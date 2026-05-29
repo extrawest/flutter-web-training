@@ -16,6 +16,8 @@ workflows:
     scripts:
       - name: Get Flutter packages
         script: flutter pub get
+      - name: Create dev credentials
+        script: echo "$CONFIG_DEVELOPMENT_JSON" > assets/config_development.json
       - name: Build Web (Dev)
         script: flutter build web --release --dart-define=FLAVOR=dev
       - name: Deploy to Firebase Hosting Preview
@@ -36,6 +38,8 @@ workflows:
     scripts:
       - name: Get Flutter packages
         script: flutter pub get
+      - name: Create prod credentials
+        script: echo "$CONFIG_PRODUCTION_JSON" > assets/config_production.json
       - name: Build Web (Prod)
         script: |
           flutter build web --release --dart-define=FLAVOR=prod --build-name=$CM_TAG
