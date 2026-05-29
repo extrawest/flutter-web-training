@@ -2,13 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_web_training/common/services/app_bootstrapper.dart';
 import 'package:flutter_web_training/common/services/sentry_service.dart';
 
-// TODO: hide on prod before public release (dev-only or behind a flag).
 class SentryDebugPanel extends StatelessWidget {
   const SentryDebugPanel({super.key});
 
   @override
   Widget build(BuildContext context) {
-    if (!SentryService.isEnabled) {
+    if (!SentryService.isEnabled || !flutterFlavor.isDev) {
       return const SizedBox.shrink();
     }
 
@@ -19,7 +18,7 @@ class SentryDebugPanel extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
           child: Text(
-            'DEBUG (${flutterFlavor.name})',
+            'DEBUG',
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
                   letterSpacing: 1.2,
                   color: Theme.of(context).colorScheme.outline,
