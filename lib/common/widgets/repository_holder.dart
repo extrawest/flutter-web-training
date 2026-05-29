@@ -31,10 +31,9 @@ class RepositoriesHolder extends StatelessWidget {
             postsApiService: InjectorModule.locator(),
           ),
         ),
-        // Внутри MultiRepositoryProvider -> providers
         RepositoryProvider<UsersRepository>(
           create: (context) => UsersRepositoryImpl(
-            usersApiService: InjectorModule.locator(), // Берем сервис из GetIt
+            usersApiService: InjectorModule.locator(),
           ),
         ),
       ],
