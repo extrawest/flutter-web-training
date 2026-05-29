@@ -5,8 +5,9 @@
 #   - flutter build web --release --source-maps (and --dart-define=SENTRY_RELEASE=<version> for prod)
 #   - sentry-cli installed (brew install getsentry/tools/sentry-cli)
 #
-# Required env (Codemagic group "firebase" or export locally):
-#   SENTRY_AUTH_TOKEN, SENTRY_ORG, SENTRY_PROJECT
+# Required env (Codemagic groups "firebase" and/or "sentry", or export locally):
+#   SENTRY_AUTH_TOKEN  — do NOT put in config JSON (it is bundled into the web app)
+#   SENTRY_ORG, SENTRY_PROJECT (optional, default web-training)
 #
 # Usage:
 #   ./scripts/sentry_release.sh v1.0.11
@@ -22,7 +23,16 @@ VERSION="${1:-${CM_TAG:-}}"
 BUILD_DIR="${BUILD_DIR:-build/web}"
 SENTRY_ORG="${SENTRY_ORG:-web-training}"
 SENTRY_PROJECT="${SENTRY_PROJECT:-web-training}"
-SENTRY_AUTH_TOKEN="${SENTRY_AUTH_TOKEN:?Set SENTRY_AUTH_TOKEN in Codemagic group firebase}"
+
+# Auth token is CI-only (never in config JSON — that file ships to users).
+if [[ -n "${SENTRY_AUTH_TOKEN:-}" ]]; then
+  :
+elif [[ -n "${SENTRY_TOKEN:-}" ]]; then
+  SENTRY_AUTH_TOKEN="$SENTRY_TOKEN"
+else
+  echo "ERROR: Set SENTRY_AUTH_TOKEN in Codemagic (Secure), group 'sentry' or 'firebase'."
+  exit 1
+fi
 # ~/ matches any host (localhost, prod domain) for main.dart.js
 SENTRY_URL_PREFIX="${SENTRY_URL_PREFIX:-~/}"
 
