@@ -10,19 +10,30 @@ import 'common/widgets/widgets.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  await AppBootstrapper().bootstrap();
-  setupRouterListener();
+  try {
+    await AppBootstrapper().bootstrap();
+    setupRouterListener();
 
-  runApp(
-    EasyLocalization(
-      supportedLocales: LocalizationService.supportedLocales,
-      path: translationsFolderPath,
-      fallbackLocale: LocalizationService.englishLocale,
-      child: const RepositoriesHolder(
-        child: GlobalBlocProvider(
-          child: Application(),
+    runApp(
+      EasyLocalization(
+        supportedLocales: LocalizationService.supportedLocales,
+        path: translationsFolderPath,
+        fallbackLocale: LocalizationService.englishLocale,
+        child: const RepositoriesHolder(
+          child: GlobalBlocProvider(
+            child: Application(),
+          ),
         ),
       ),
-    ),
-  );
+    );
+  } catch (e, stack) {
+    debugPrint('FATAL ERROR DURING INIT: $e');
+    debugPrint('STACKTRACE: $stack');
+
+    runApp(MaterialApp(
+      home: Scaffold(
+        body: Center(child: SelectableText('Initialization Error: $e')),
+      ),
+    ));
+  }
 }
