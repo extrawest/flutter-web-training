@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_web_training/common/services/sentry_service.dart';
 import 'package:stream_transform/stream_transform.dart';
 
 import '../models/post.dart';
@@ -55,8 +56,8 @@ class PostBloc extends Bloc<PostsEvent, PostsState> {
                 hasReachedMax: false,
               ),
             );
-    } catch (e, _) {
-      /// use exception and [stackTrace] in Firebase Crashlytics or Sentry (for Web)
+    } catch (e, st) {
+      await SentryService.captureException(e, st, method: 'PostBloc._onPostFetched');
       emit(
         state.copyWith(
           status: PostsStatus.failure,

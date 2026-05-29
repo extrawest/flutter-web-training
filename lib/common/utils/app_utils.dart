@@ -1,4 +1,5 @@
 import 'package:flutter_web_training/common/services/app_bootstrapper.dart';
+import 'package:flutter_web_training/common/services/sentry_service.dart';
 import 'package:flutter_web_training/features/app_update/mixin/app_version_mixin.dart';
 import 'package:pub_semver/pub_semver.dart';
 
@@ -28,7 +29,8 @@ Future<Credentials> loadCredentials() async {
       pathToFile: _credentialsFileForFlavor(flutterFlavor),
     ).load();
     return credentials;
-  } catch (e) {
+  } catch (e, st) {
+    await SentryService.captureException(e, st, method: 'loadCredentials');
     log.fine('loadCredentials error: $e');
     rethrow;
   }
