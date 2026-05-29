@@ -20,9 +20,9 @@ set -euo pipefail
 
 VERSION="${1:-${CM_TAG:-}}"
 BUILD_DIR="${BUILD_DIR:-build/web}"
-SENTRY_ORG="${SENTRY_ORG:?Set SENTRY_ORG (e.g. web-training)}"
-SENTRY_PROJECT="${SENTRY_PROJECT:?Set SENTRY_PROJECT (e.g. web-training)}"
-SENTRY_AUTH_TOKEN="${SENTRY_AUTH_TOKEN:?Set SENTRY_AUTH_TOKEN}"
+SENTRY_ORG="${SENTRY_ORG:-web-training}"
+SENTRY_PROJECT="${SENTRY_PROJECT:-web-training}"
+SENTRY_AUTH_TOKEN="${SENTRY_AUTH_TOKEN:?Set SENTRY_AUTH_TOKEN in Codemagic group firebase}"
 # ~/ matches any host (localhost, prod domain) for main.dart.js
 SENTRY_URL_PREFIX="${SENTRY_URL_PREFIX:-~/}"
 

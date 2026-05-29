@@ -54,7 +54,10 @@ workflows:
       - name: Verify prod config in build
         script: sh ./scripts/write_credentials_for_ci.sh prod verify
       - name: Upload Sentry release and source maps
-        script: ./scripts/sentry_release.sh "$CM_TAG"
+        script: |
+          export SENTRY_ORG="${SENTRY_ORG:-web-training}"
+          export SENTRY_PROJECT="${SENTRY_PROJECT:-web-training}"
+          ./scripts/sentry_release.sh "$CM_TAG"
       - name: Deploy to Firebase Hosting Prod
         script: |
           firebase deploy --only hosting --project web-training-prod --token "$FIREBASE_TOKEN"
