@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_web_training/common/widgets/skeleton/posts_list_skeleton.dart';
 
 import '../bloc/posts_bloc.dart';
 import 'bottom_loader.dart';
@@ -44,7 +45,7 @@ class _PostsListState extends State<PostsList> {
               controller: _scrollController,
             );
           default:
-            return const Center(child: CircularProgressIndicator());
+            return const PostsListSkeleton();
         }
       },
     );

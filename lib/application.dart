@@ -33,7 +33,7 @@ class _ApplicationState extends State<Application> {
     return BlocListener<AppVersionCubit, AppVersionStatus>(
       listener: _onAppVersion,
       child: MaterialApp.router(
-        title: 'Flutter BLoC Starter',
+        title: 'Flutter Web Training',
         routerConfig: goRouter,
         darkTheme: darkTheme,
         theme: themeState.getThemeData(View.of(context).platformDispatcher.platformBrightness),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_web_training/common/widgets/skeleton/posts_list_skeleton.dart';
 import '../cubit/user_posts_cubit.dart';
 import '../repositories/users_repository.dart';
 import '../widgets/user_post_card.dart';
@@ -19,7 +20,12 @@ class UserPostsScreen extends StatelessWidget {
         body: BlocBuilder<UserPostsCubit, UserPostsState>(
           builder: (context, state) {
             if (state.status == UserPostsStatus.loading) {
-              return const Center(child: CircularProgressIndicator());
+              return Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 700),
+                  child: const PostsListSkeleton(),
+                ),
+              );
             }
 
             if (state.status == UserPostsStatus.success) {

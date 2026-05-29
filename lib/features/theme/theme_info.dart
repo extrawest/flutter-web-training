@@ -1,62 +1,108 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-const Color redLight = Color(0xFFE44125);
-const Color blackShade = Color(0xFF222222);
-const Color cherryRed = Color(0xffe8001d);
-const Color greyShadeLight = Color(0xFFE5E5E5);
-const Color greyLight = Color(0x0c000000);
-const Color white = Color(0xffffffff);
+const Color _cherryRed = Color(0xFFE8001D);
+const Color _brandPrimary = Color(0xFF6366F1);
+const Color _brandSecondary = Color(0xFF818CF8);
 
-class TextStyles {
-  static const notifierTextLabel = TextStyle(
-    fontSize: 26,
-    fontStyle: FontStyle.normal,
-    fontWeight: FontWeight.w300,
+const ColorScheme _lightColorScheme = ColorScheme(
+  brightness: Brightness.light,
+  primary: _brandPrimary,
+  onPrimary: Colors.white,
+  secondary: _brandSecondary,
+  onSecondary: Colors.white,
+  error: _cherryRed,
+  onError: Colors.white,
+  surface: Color(0xFFF4F6FA),
+  onSurface: Color(0xFF1E293B),
+  surfaceContainerHighest: Color(0xFFFFFFFF),
+  onSurfaceVariant: Color(0xFF64748B),
+  outline: Color(0x331E293B),
+);
+
+const ColorScheme _darkColorScheme = ColorScheme(
+  brightness: Brightness.dark,
+  primary: _brandSecondary,
+  onPrimary: Color(0xFF0F1117),
+  secondary: _brandPrimary,
+  onSecondary: Colors.white,
+  error: _cherryRed,
+  onError: Colors.white,
+  surface: Color(0xFF0F1117),
+  onSurface: Color(0xFFE2E8F0),
+  surfaceContainerHighest: Color(0xFF1A1D26),
+  onSurfaceVariant: Color(0xFF94A3B8),
+  outline: Color(0x33E2E8F0),
+);
+
+ThemeData _buildTheme({required ColorScheme colorScheme}) {
+  final textTheme = GoogleFonts.interTextTheme(
+    ThemeData(brightness: colorScheme.brightness).textTheme,
+  );
+
+  final dividerColor = colorScheme.onSurface.withValues(alpha: 0.1);
+
+  return ThemeData(
+    useMaterial3: true,
+    colorScheme: colorScheme,
+    scaffoldBackgroundColor: colorScheme.surface,
+    textTheme: textTheme,
+    appBarTheme: AppBarTheme(
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      centerTitle: false,
+      backgroundColor: colorScheme.surface,
+      foregroundColor: colorScheme.onSurface,
+      surfaceTintColor: Colors.transparent,
+      titleTextStyle: textTheme.titleLarge?.copyWith(
+        fontWeight: FontWeight.w600,
+        color: colorScheme.onSurface,
+      ),
+    ),
+    cardTheme: CardThemeData(
+      color: colorScheme.surfaceContainerHighest,
+      elevation: 0,
+      margin: EdgeInsets.zero,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: dividerColor),
+      ),
+    ),
+    dividerTheme: DividerThemeData(
+      color: dividerColor,
+      thickness: 1,
+      space: 1,
+    ),
+    drawerTheme: DrawerThemeData(
+      backgroundColor: colorScheme.surface,
+      surfaceTintColor: Colors.transparent,
+    ),
+    listTileTheme: ListTileThemeData(
+      iconColor: colorScheme.onSurfaceVariant,
+      textColor: colorScheme.onSurface,
+    ),
+    scrollbarTheme: ScrollbarThemeData(
+      thumbVisibility: WidgetStateProperty.resolveWith((states) {
+        return states.contains(WidgetState.hovered) ||
+            states.contains(WidgetState.dragged);
+      }),
+      trackVisibility: WidgetStateProperty.all(false),
+      thickness: WidgetStateProperty.all(6),
+      radius: const Radius.circular(8),
+      crossAxisMargin: 2,
+      mainAxisMargin: 4,
+      interactive: true,
+      thumbColor: WidgetStateProperty.resolveWith((states) {
+        final opacity = states.contains(WidgetState.hovered) ? 0.35 : 0.2;
+        return colorScheme.onSurface.withValues(alpha: opacity);
+      }),
+    ),
+    floatingActionButtonTheme: FloatingActionButtonThemeData(
+      backgroundColor: colorScheme.primary,
+      foregroundColor: colorScheme.onPrimary,
+    ),
   );
 }
 
-ThemeData darkTheme = ThemeData(
-  useMaterial3: true,
-  colorScheme: ColorScheme.dark(
-    primary: Colors.grey.shade200,
-    secondary: Colors.deepPurple,
-    onSecondary: Colors.white,
-    surface: blackShade,
-    error: cherryRed,
-  ),
-  textTheme: TextTheme(
-    displayLarge: GoogleFonts.roboto(fontSize: 72.0, fontWeight: FontWeight.bold),
-    titleMedium: GoogleFonts.roboto(fontSize: 22.0, fontStyle: FontStyle.italic),
-    bodySmall: GoogleFonts.roboto(fontSize: 14.0),
-  ),
-  floatingActionButtonTheme: const FloatingActionButtonThemeData(
-    backgroundColor: Colors.deepPurple,
-    foregroundColor: Colors.white,
-  ),
-  dividerTheme: DividerThemeData(
-    color: Colors.grey.shade800,
-  ),
-);
-
-ThemeData lightTheme = ThemeData(
-  useMaterial3: true,
-  colorScheme: const ColorScheme.light(
-    primary: Colors.blue,
-    secondary: Colors.blueAccent,
-    onSecondary: Colors.white,
-    error: cherryRed,
-  ),
-  textTheme: TextTheme(
-    displayLarge: GoogleFonts.roboto(fontSize: 72.0, fontWeight: FontWeight.bold),
-    titleMedium: GoogleFonts.roboto(fontSize: 22.0, fontStyle: FontStyle.italic),
-    bodySmall: GoogleFonts.roboto(fontSize: 14.0),
-  ),
-  floatingActionButtonTheme: const FloatingActionButtonThemeData(
-    backgroundColor: Colors.blue,
-    foregroundColor: Colors.white,
-  ),
-  dividerTheme: DividerThemeData(
-    color: Colors.grey.shade300,
-  ),
-);
+final ThemeData lightTheme = _buildTheme(colorScheme: _lightColorScheme);
+final ThemeData darkTheme = _buildTheme(colorScheme: _darkColorScheme);
