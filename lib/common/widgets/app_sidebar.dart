@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_web_training/common/router.dart';
+import 'package:flutter_web_training/common/widgets/app_brand_icon.dart';
 import 'package:flutter_web_training/common/widgets/sentry_debug_panel.dart';
 import 'package:go_router/go_router.dart';
 
@@ -66,19 +67,7 @@ class _SidebarBrand extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(20, 28, 20, 16),
       child: Row(
         children: [
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: colorScheme.primary.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Icon(
-              Icons.hub_outlined,
-              size: 22,
-              color: colorScheme.primary,
-            ),
-          ),
+          const AppBrandIcon(),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
