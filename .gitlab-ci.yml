@@ -7,9 +7,10 @@ stages:
 
 analyze_code:
   stage: lint
-  image: instrumentisto/flutter:3.41.6
+  image: ghcr.io/cirruslabs/flutter:3.44.0
   before_script:
     - flutter --version
+    - dart --version
   script:
     - flutter pub get
     - flutter analyze --fatal-warnings --no-fatal-infos
