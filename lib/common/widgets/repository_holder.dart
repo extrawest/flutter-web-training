@@ -5,6 +5,7 @@ import 'package:get_it/get_it.dart';
 import 'package:pub_semver/pub_semver.dart';
 
 import '../../common/di/injector_module.dart';
+import '../../features/comments/comments.dart';
 import '../../features/posts/posts.dart';
 import '../../features/users/repositories/users_repository.dart';
 
@@ -29,6 +30,11 @@ class RepositoriesHolder extends StatelessWidget {
         RepositoryProvider<PostsRepository>(
           create: (context) => PostsRepositoryImpl(
             postsApiService: InjectorModule.locator(),
+          ),
+        ),
+        RepositoryProvider<CommentsRepository>(
+          create: (context) => CommentsRepositoryImpl(
+            commentsApiService: InjectorModule.locator(),
           ),
         ),
         RepositoryProvider<UsersRepository>(

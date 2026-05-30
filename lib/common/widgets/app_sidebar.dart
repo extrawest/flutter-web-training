@@ -25,6 +25,10 @@ class AppSidebar extends StatelessWidget {
       return currentLocation == postsRoute ||
           currentLocation.startsWith('/post/');
     }
+    if (route == commentsRoute) {
+      return currentLocation == commentsRoute ||
+          currentLocation.startsWith('/comment/');
+    }
     return currentLocation == route;
   }
 
@@ -54,6 +58,12 @@ class AppSidebar extends StatelessWidget {
             label: LocaleKeys.nav_posts.tr(),
             selected: _isSelected(postsRoute),
             onTap: () => context.go(postsRoute),
+          ),
+          _SidebarNavItem(
+            icon: Icons.chat_bubble_outline,
+            label: LocaleKeys.nav_comments.tr(),
+            selected: _isSelected(commentsRoute),
+            onTap: () => context.go(commentsRoute),
           ),
           const LanguageSwitcher(),
           const SentryDebugPanel(),

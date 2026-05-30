@@ -10,11 +10,13 @@ import 'package:flutter_web_training/common/services/logger.dart';
 import 'package:flutter_web_training/common/services/sentry_service.dart';
 import 'package:flutter_web_training/common/widgets/deferred_screen.dart';
 import 'package:flutter_web_training/common/widgets/page_back_button.dart';
-import 'package:flutter_web_training/common/widgets/skeleton/post_comments_skeleton.dart';
 import 'package:flutter_web_training/common/widgets/skeleton/user_post_feed_skeleton.dart';
 import 'package:flutter_web_training/common/widgets/skeleton/user_profile_skeleton.dart';
 import 'package:flutter_web_training/features/app_update/screens/app_update_required_screen.dart';
-import 'package:flutter_web_training/features/posts/posts_deferred.dart' deferred as posts_deferred;
+import 'package:flutter_web_training/features/comments/screens/comment_detail_screen.dart';
+import 'package:flutter_web_training/features/comments/screens/comments_screen.dart';
+import 'package:flutter_web_training/features/posts/screens/post_comments_screen.dart';
+import 'package:flutter_web_training/features/posts/screens/post_detail_screen.dart';
 import 'package:flutter_web_training/features/posts/screens/posts_screen.dart';
 import 'package:flutter_web_training/features/users/screens/users_screen.dart';
 import 'package:flutter_web_training/features/users/users_deferred.dart' deferred as users_deferred;
@@ -25,12 +27,15 @@ const String splashRoute = '/splash';
 const String homeRoute = '/';
 const String usersRoute = '/users';
 const String postsRoute = '/posts';
+const String commentsRoute = '/comments';
 
 const String userDetailRoute = '/user/:userId';
 const String userPostsSubRoute = 'posts';
 
 const String postDetailRoute = '/post/:postId';
 const String postCommentsSubRoute = 'comments';
+
+const String commentDetailRoute = '/comment/:commentId';
 
 const String openSourceLicensesPageRoute = '/open-source-licenses';
 const String appUpdateRequiredRoute = '/app-update-required-route';
@@ -72,20 +77,29 @@ final goRouter = GoRouter(
           ),
         ),
         GoRoute(
+          path: commentsRoute,
+          pageBuilder: (context, state) => NoTransitionPage(
+            key: state.pageKey,
+            child: const CommentsScreen(),
+          ),
+        ),
+        GoRoute(
+          path: commentDetailRoute,
+          pageBuilder: (context, state) {
+            final commentId = state.pathParameters['commentId'] ?? '';
+            return NoTransitionPage(
+              key: state.pageKey,
+              child: CommentDetailScreen(commentId: commentId),
+            );
+          },
+        ),
+        GoRoute(
           path: postDetailRoute,
           pageBuilder: (context, state) {
             final postId = state.pathParameters['postId'] ?? '';
             return NoTransitionPage(
               key: state.pageKey,
-              child: DeferredScreen(
-                libraryLoader: posts_deferred.loadLibrary,
-                loading: Scaffold(
-                  appBar: SubpageAppBar(title: LocaleKeys.posts_post.tr()),
-                  body: const UserPostFeedSkeleton(),
-                ),
-                screenBuilder: () =>
-                    posts_deferred.PostDetailScreen(postId: postId),
-              ),
+              child: PostDetailScreen(postId: postId),
             );
           },
           routes: [
@@ -95,15 +109,7 @@ final goRouter = GoRouter(
                 final postId = state.pathParameters['postId'] ?? '';
                 return NoTransitionPage(
                   key: state.pageKey,
-                  child: DeferredScreen(
-                    libraryLoader: posts_deferred.loadLibrary,
-                    loading: Scaffold(
-                      appBar: SubpageAppBar(title: LocaleKeys.posts_comments.tr()),
-                      body: const PostCommentsSkeleton(),
-                    ),
-                    screenBuilder: () =>
-                        posts_deferred.PostCommentsScreen(postId: postId),
-                  ),
+                  child: PostCommentsScreen(postId: postId),
                 );
               },
             ),

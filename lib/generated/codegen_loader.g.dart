@@ -45,7 +45,8 @@ class CodegenLoader extends AssetLoader{
   },
   "nav": {
     "users": "Користувачі",
-    "posts": "Дописи"
+    "posts": "Дописи",
+    "comments": "Коментарі"
   },
   "users": {
     "community": "Спільнота",
@@ -66,6 +67,15 @@ class CodegenLoader extends AssetLoader{
     "no_comments": "Коментарів ще немає.",
     "posts_count": "дописів",
     "comments_count": "коментарів"
+  },
+  "comments": {
+    "feed": "Коментарі",
+    "comment": "Коментар",
+    "view_comment": "Переглянути коментар",
+    "view_post": "Переглянути допис",
+    "view_author": "Переглянути автора",
+    "comments_count": "коментарів",
+    "not_found": "Коментар не знайдено. Відкрийте його зі списку коментарів."
   },
   "common": {
     "error": "Помилка: {}",
@@ -115,7 +125,8 @@ static const Map<String,dynamic> _en_US = {
   },
   "nav": {
     "users": "Users",
-    "posts": "Posts"
+    "posts": "Posts",
+    "comments": "Comments"
   },
   "users": {
     "community": "Community",
@@ -136,6 +147,15 @@ static const Map<String,dynamic> _en_US = {
     "no_comments": "No comments yet.",
     "posts_count": "posts",
     "comments_count": "comments"
+  },
+  "comments": {
+    "feed": "Comments",
+    "comment": "Comment",
+    "view_comment": "View comment",
+    "view_post": "View post",
+    "view_author": "View author",
+    "comments_count": "comments",
+    "not_found": "Comment not found. Open it from the comments list."
   },
   "common": {
     "error": "Error: {}",

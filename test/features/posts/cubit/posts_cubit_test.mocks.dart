@@ -7,7 +7,6 @@ import 'dart:async' as _i5;
 
 import 'package:flutter_web_training/common/models/paginated_result.dart'
     as _i2;
-import 'package:flutter_web_training/features/posts/models/comment.dart' as _i6;
 import 'package:flutter_web_training/features/posts/models/post.dart' as _i3;
 import 'package:flutter_web_training/features/posts/repositories/posts_repository.dart'
     as _i4;
@@ -72,29 +71,4 @@ class MockPostsRepository extends _i1.Mock implements _i4.PostsRepository {
             ),
           )
           as _i5.Future<_i3.Post>);
-
-  @override
-  _i5.Future<_i2.PaginatedResult<_i6.Comment>> getPostComments(
-    String? postId, {
-    int? page = 0,
-    int? limit = 20,
-  }) =>
-      (super.noSuchMethod(
-            Invocation.method(
-              #getPostComments,
-              [postId],
-              {#page: page, #limit: limit},
-            ),
-            returnValue: _i5.Future<_i2.PaginatedResult<_i6.Comment>>.value(
-              _FakePaginatedResult_0<_i6.Comment>(
-                this,
-                Invocation.method(
-                  #getPostComments,
-                  [postId],
-                  {#page: page, #limit: limit},
-                ),
-              ),
-            ),
-          )
-          as _i5.Future<_i2.PaginatedResult<_i6.Comment>>);
 }

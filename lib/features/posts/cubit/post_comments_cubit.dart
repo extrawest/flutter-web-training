@@ -2,16 +2,16 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_web_training/common/services/logger.dart';
 import 'package:flutter_web_training/common/services/sentry_service.dart';
-
-import '../models/comment.dart';
-import '../repositories/posts_repository.dart';
+import 'package:flutter_web_training/features/comments/models/comment.dart';
+import 'package:flutter_web_training/features/comments/repositories/comments_repository.dart';
 
 part 'post_comments_state.dart';
 
 class PostCommentsCubit extends Cubit<PostCommentsState> {
-  PostCommentsCubit({required this.postsRepository}) : super(const PostCommentsState());
+  PostCommentsCubit({required this.commentsRepository})
+      : super(const PostCommentsState());
 
-  final PostsRepository postsRepository;
+  final CommentsRepository commentsRepository;
 
   static const _pageSize = 20;
 
@@ -19,7 +19,7 @@ class PostCommentsCubit extends Cubit<PostCommentsState> {
     emit(state.copyWith(status: PostCommentsStatus.loading));
 
     try {
-      final result = await postsRepository.getPostComments(
+      final result = await commentsRepository.getPostComments(
         postId,
         page: page,
         limit: _pageSize,
