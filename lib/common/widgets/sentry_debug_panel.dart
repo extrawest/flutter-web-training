@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_web_training/common/services/app_bootstrapper.dart';
+import 'package:flutter_web_training/common/services/logger.dart';
 import 'package:flutter_web_training/common/services/sentry_service.dart';
 import 'package:flutter_web_training/generated/generated.dart';
 
@@ -41,6 +42,7 @@ class SentryDebugPanel extends StatelessWidget {
     try {
       triggerSentryTestError();
     } catch (e, st) {
+      log.severe('SentryDebugPanel._sendTestError', e, st);
       await SentryService.captureException(
         e,
         st,

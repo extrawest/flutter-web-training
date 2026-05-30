@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_web_training/common/services/logger.dart';
 import 'package:flutter_web_training/common/utils/image_proxy_url.dart';
 import 'package:flutter_web_training/features/users/repositories/users_repository.dart';
 
@@ -29,6 +30,6 @@ Future<void> precacheFirstPageUserAvatars({
       ),
     );
   } catch (e, st) {
-    debugPrint('precacheFirstPageUserAvatars failed: $e\n$st');
+    log.severe('precacheFirstPageUserAvatars', e, st);
   }
 }

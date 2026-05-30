@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_web_training/common/screens/open_source_licenses_screen.dart';
 import 'package:flutter_web_training/common/screens/screens.dart';
 import 'package:flutter_web_training/common/screens/splash_screen.dart';
+import 'package:flutter_web_training/common/services/logger.dart';
 import 'package:flutter_web_training/common/services/sentry_service.dart';
 import 'package:flutter_web_training/common/widgets/deferred_screen.dart';
 import 'package:flutter_web_training/common/widgets/page_back_button.dart';
@@ -150,7 +151,7 @@ Future<void> _trackRoute(String location) async {
       screenClass: location,
     );
   } catch (e, st) {
+    log.severe('_trackRoute', e, st);
     await SentryService.captureException(e, st, method: '_trackRoute');
-    debugPrint('Analytics logScreenView failed: $e\n$st');
   }
 }
