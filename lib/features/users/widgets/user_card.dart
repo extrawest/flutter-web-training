@@ -1,4 +1,6 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_web_training/generated/generated.dart';
 
 import '../models/user.dart';
 import 'user_avatar.dart';
@@ -199,7 +201,7 @@ class _ViewProfileAction extends StatelessWidget {
         ),
         const SizedBox(width: 6),
         Text(
-          'View profile',
+          LocaleKeys.users_view_profile.tr(),
           style: Theme.of(context).textTheme.labelMedium?.copyWith(
                 color: colorScheme.primary.withValues(alpha: 0.85),
                 fontWeight: FontWeight.w500,

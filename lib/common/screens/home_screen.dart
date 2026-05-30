@@ -1,5 +1,7 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_web_training/common/widgets/app_sidebar.dart';
+import 'package:flutter_web_training/generated/generated.dart';
 import 'package:go_router/go_router.dart';
 
 class AppShell extends StatelessWidget {
@@ -21,7 +23,7 @@ class AppShell extends StatelessWidget {
       appBar: isDesktop
           ? null
           : AppBar(
-              title: const Text('Flutter Web Training'),
+              title: Text(LocaleKeys.app_title.tr()),
               leading: Builder(
                 builder: (context) => IconButton(
                   icon: const Icon(Icons.menu_rounded),

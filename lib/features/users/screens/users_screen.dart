@@ -1,7 +1,9 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_web_training/common/widgets/pagination_bar.dart';
 import 'package:flutter_web_training/common/widgets/skeleton/users_list_skeleton.dart';
+import 'package:flutter_web_training/generated/generated.dart';
 import 'package:go_router/go_router.dart';
 
 import '../cubit/users_cubit.dart';
@@ -27,7 +29,7 @@ class UsersScreen extends StatelessWidget {
       child: Scaffold(
         backgroundColor: Theme.of(context).colorScheme.surface,
         appBar: AppBar(
-          title: const Text('Community'),
+          title: Text(LocaleKeys.users_community.tr()),
         ),
         body: BlocBuilder<UsersCubit, UsersState>(
           builder: (context, state) {
@@ -36,7 +38,9 @@ class UsersScreen extends StatelessWidget {
             }
 
             if (state.status == UsersStatus.failure) {
-              return Center(child: Text('Error: ${state.errorMessage}'));
+              return Center(
+                child: Text(LocaleKeys.common_error.tr(args: [state.errorMessage ?? ''])),
+              );
             }
 
             if (state.status == UsersStatus.success ||
@@ -69,7 +73,7 @@ class UsersScreen extends StatelessWidget {
                         totalItems: state.total,
                         pageSize: state.limit,
                         itemsOnPage: state.users.length,
-                        itemLabel: 'users',
+                        itemLabel: LocaleKeys.users_users_count.tr(),
                         onPageSelected: (page) =>
                             context.read<UsersCubit>().goToPage(page),
                       ),

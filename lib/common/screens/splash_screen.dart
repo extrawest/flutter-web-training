@@ -1,11 +1,10 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_web_training/common/widgets/app_brand_icon.dart';
+import 'package:flutter_web_training/generated/generated.dart';
 
 class SplashScreen extends StatelessWidget {
   const SplashScreen({super.key});
-
-  static const _title = 'Flutter Web Training';
-  static const _subtitle = 'Training project';
 
   @override
   Widget build(BuildContext context) {
@@ -24,7 +23,7 @@ class SplashScreen extends StatelessWidget {
                 const AppBrandIcon(),
                 const SizedBox(height: 28),
                 Text(
-                  _title,
+                  LocaleKeys.app_title.tr(),
                   textAlign: TextAlign.center,
                   style: textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.w700,
@@ -34,7 +33,7 @@ class SplashScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  _subtitle,
+                  LocaleKeys.app_subtitle.tr(),
                   style: textTheme.bodyMedium?.copyWith(
                     color: colorScheme.onSurfaceVariant,
                   ),

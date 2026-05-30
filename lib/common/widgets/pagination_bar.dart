@@ -1,4 +1,6 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_web_training/generated/generated.dart';
 
 class PaginationBar extends StatelessWidget {
   /// hide range label on mobile view
@@ -169,9 +171,10 @@ class _StatusText extends StatelessWidget {
       TextSpan(
         style: mutedStyle,
         children: [
-          const TextSpan(text: 'Showed '),
+          TextSpan(text: LocaleKeys.pagination_showed.tr()),
+          TextSpan(text: ' '),
           TextSpan(text: '$rangeStart–$rangeEnd', style: boldStyle),
-          const TextSpan(text: ' of '),
+          TextSpan(text: ' ${LocaleKeys.pagination_of.tr()} '),
           TextSpan(text: '$totalItems', style: boldStyle),
           TextSpan(text: ' $itemLabel'),
         ],
@@ -210,7 +213,7 @@ class _PageControls extends StatelessWidget {
           _NavIconButton(
             icon: Icons.chevron_left_rounded,
             onPressed: onPrevious,
-            tooltip: 'Previous page',
+            tooltip: LocaleKeys.pagination_previous.tr(),
           ),
           const SizedBox(width: 4),
         ],
@@ -241,7 +244,7 @@ class _PageControls extends StatelessWidget {
           _NavIconButton(
             icon: Icons.chevron_right_rounded,
             onPressed: onNext,
-            tooltip: 'Next page',
+            tooltip: LocaleKeys.pagination_next.tr(),
           ),
         ],
       ],

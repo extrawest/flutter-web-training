@@ -1,7 +1,9 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_web_training/common/widgets/page_back_button.dart';
 import 'package:flutter_web_training/common/widgets/skeleton/user_post_feed_skeleton.dart';
+import 'package:flutter_web_training/generated/generated.dart';
 
 import '../cubit/user_detail_cubit.dart';
 import '../cubit/user_posts_cubit.dart';
@@ -33,7 +35,7 @@ class UserPostsScreen extends StatelessWidget {
         ),
       ],
       child: Scaffold(
-        appBar: const SubpageAppBar(title: 'Posts'),
+        appBar: SubpageAppBar(title: LocaleKeys.users_posts.tr()),
         body: LayoutBuilder(
           builder: (context, constraints) {
             final horizontalPadding = _horizontalPadding(constraints.maxWidth);
@@ -47,12 +49,14 @@ class UserPostsScreen extends StatelessWidget {
                 }
 
                 if (postsState.status == UserPostsStatus.failure) {
-                  return Center(child: Text('Error: ${postsState.errorMessage}'));
+                  return Center(
+                    child: Text(LocaleKeys.common_error.tr(args: [postsState.errorMessage ?? ''])),
+                  );
                 }
 
                 if (postsState.status == UserPostsStatus.success) {
                   if (postsState.posts.isEmpty) {
-                    return const Center(child: Text('This user has no posts yet.'));
+                    return Center(child: Text(LocaleKeys.users_no_posts.tr()));
                   }
 
                   final author = context.select<UserDetailCubit, User?>(

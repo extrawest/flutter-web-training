@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:easy_localization/easy_localization.dart';
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_web_training/common/screens/open_source_licenses_screen.dart';
@@ -13,6 +14,7 @@ import 'package:flutter_web_training/common/widgets/skeleton/user_profile_skelet
 import 'package:flutter_web_training/features/app_update/screens/app_update_required_screen.dart';
 import 'package:flutter_web_training/features/users/screens/users_screen.dart';
 import 'package:flutter_web_training/features/users/users_deferred.dart' deferred as users_deferred;
+import 'package:flutter_web_training/generated/generated.dart';
 import 'package:go_router/go_router.dart';
 
 import '../features/posts/screens/posts_screen.dart';
@@ -72,9 +74,9 @@ final goRouter = GoRouter(
               key: state.pageKey,
               child: DeferredScreen(
                 libraryLoader: users_deferred.loadLibrary,
-                loading: const Scaffold(
-                  appBar: SubpageAppBar(title: ''),
-                  body: UserProfileSkeleton(),
+                loading: Scaffold(
+                  appBar: SubpageAppBar(title: LocaleKeys.users_profile.tr()),
+                  body: const UserProfileSkeleton(),
                 ),
                 screenBuilder: () =>
                     users_deferred.UserDetailScreen(userId: userId),
@@ -90,9 +92,9 @@ final goRouter = GoRouter(
                   key: state.pageKey,
                   child: DeferredScreen(
                     libraryLoader: users_deferred.loadLibrary,
-                    loading: const Scaffold(
-                      appBar: SubpageAppBar(title: 'Posts'),
-                      body: UserPostFeedSkeleton(),
+                    loading: Scaffold(
+                      appBar: SubpageAppBar(title: LocaleKeys.users_posts.tr()),
+                      body: const UserPostFeedSkeleton(),
                     ),
                     screenBuilder: () =>
                         users_deferred.UserPostsScreen(userId: userId),

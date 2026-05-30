@@ -1,7 +1,9 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_web_training/common/utils/image_proxy_url.dart';
 import 'package:flutter_web_training/common/widgets/skeleton/skeleton_container.dart';
+import 'package:flutter_web_training/generated/generated.dart';
 
 import '../models/user.dart';
 import '../models/user_post.dart';
@@ -174,7 +176,7 @@ class _PostLikesRow extends StatelessWidget {
         ),
         const SizedBox(width: 6),
         Text(
-          '$likes Likes',
+          LocaleKeys.users_likes.tr(args: ['$likes']),
           style: Theme.of(context).textTheme.labelLarge?.copyWith(
                 fontWeight: FontWeight.w600,
                 color: hasLikes ? colorScheme.onSurface : colorScheme.onSurfaceVariant,
