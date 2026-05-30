@@ -57,6 +57,16 @@ class CodegenLoader extends AssetLoader{
     "users_count": "користувачів",
     "likes": "{} вподобань"
   },
+  "posts": {
+    "feed": "Стрічка",
+    "post": "Допис",
+    "comments": "Коментарі",
+    "view_post": "Переглянути допис",
+    "view_comments": "Переглянути коментарі",
+    "no_comments": "Коментарів ще немає.",
+    "posts_count": "дописів",
+    "comments_count": "коментарів"
+  },
   "common": {
     "error": "Помилка: {}",
     "load_failed": "Не вдалося завантажити екран: {}"
@@ -116,6 +126,16 @@ static const Map<String,dynamic> _en_US = {
     "no_posts": "This user has no posts yet.",
     "users_count": "users",
     "likes": "{} likes"
+  },
+  "posts": {
+    "feed": "Feed",
+    "post": "Post",
+    "comments": "Comments",
+    "view_post": "View post",
+    "view_comments": "View comments",
+    "no_comments": "No comments yet.",
+    "posts_count": "posts",
+    "comments_count": "comments"
   },
   "common": {
     "error": "Error: {}",

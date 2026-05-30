@@ -1,1 +1,2 @@
-export './post.dart';
+export 'comment.dart';
+export 'post.dart';

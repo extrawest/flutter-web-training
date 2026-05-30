@@ -34,6 +34,15 @@ abstract class  LocaleKeys {
   static const users_users_count = 'users.users_count';
   static const users_likes = 'users.likes';
   static const users = 'users';
+  static const posts_feed = 'posts.feed';
+  static const posts_post = 'posts.post';
+  static const posts_comments = 'posts.comments';
+  static const posts_view_post = 'posts.view_post';
+  static const posts_view_comments = 'posts.view_comments';
+  static const posts_no_comments = 'posts.no_comments';
+  static const posts_posts_count = 'posts.posts_count';
+  static const posts_comments_count = 'posts.comments_count';
+  static const posts = 'posts';
   static const common_error = 'common.error';
   static const common_load_failed = 'common.load_failed';
   static const common = 'common';

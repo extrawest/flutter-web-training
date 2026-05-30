@@ -1,4 +1,4 @@
-// dart format width=80
+// dart format width=120
 
 /// GENERATED CODE - DO NOT MODIFY BY HAND
 /// *****************************************************
@@ -13,6 +13,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_svg/flutter_svg.dart' as _svg;
 import 'package:vector_graphics/vector_graphics.dart' as _vg;
+
+class $WebGen {
+  const $WebGen();
+
+  /// Directory path: web/icons
+  $WebIconsGen get icons => const $WebIconsGen();
+}
 
 class $AssetsI18nGen {
   const $AssetsI18nGen();
@@ -47,26 +54,33 @@ class $AssetsSvgsGen {
   List<SvgGenImage> get values => [menu];
 }
 
+class $WebIconsGen {
+  const $WebIconsGen();
+
+  /// File path: web/icons/sidebar_icon.png
+  AssetGenImage get sidebarIcon => const AssetGenImage('web/icons/sidebar_icon.png');
+
+  /// List of all assets
+  List<AssetGenImage> get values => [sidebarIcon];
+}
+
 class Assets {
   const Assets._();
 
+  static const String configExample = 'assets/config.example.json';
   static const String configDevelopment = 'assets/config_development.json';
   static const String configProduction = 'assets/config_production.json';
   static const $AssetsI18nGen i18n = $AssetsI18nGen();
   static const $AssetsImagesGen images = $AssetsImagesGen();
   static const $AssetsSvgsGen svgs = $AssetsSvgsGen();
+  static const $WebGen web = $WebGen();
 
   /// List of all assets
-  static List<String> get values => [configDevelopment, configProduction];
+  static List<String> get values => [configExample, configDevelopment, configProduction];
 }
 
 class AssetGenImage {
-  const AssetGenImage(
-    this._assetName, {
-    this.size,
-    this.flavors = const {},
-    this.animation,
-  });
+  const AssetGenImage(this._assetName, {this.size, this.flavors = const {}, this.animation});
 
   final String _assetName;
 
@@ -137,11 +151,7 @@ class AssetGenImage {
 }
 
 class AssetGenImageAnimation {
-  const AssetGenImageAnimation({
-    required this.isAnimation,
-    required this.duration,
-    required this.frames,
-  });
+  const AssetGenImageAnimation({required this.isAnimation, required this.duration, required this.frames});
 
   final bool isAnimation;
   final Duration duration;
@@ -149,11 +159,9 @@ class AssetGenImageAnimation {
 }
 
 class SvgGenImage {
-  const SvgGenImage(this._assetName, {this.size, this.flavors = const {}})
-    : _isVecFormat = false;
+  const SvgGenImage(this._assetName, {this.size, this.flavors = const {}}) : _isVecFormat = false;
 
-  const SvgGenImage.vec(this._assetName, {this.size, this.flavors = const {}})
-    : _isVecFormat = true;
+  const SvgGenImage.vec(this._assetName, {this.size, this.flavors = const {}}) : _isVecFormat = true;
 
   final String _assetName;
   final Size? size;
@@ -183,11 +191,7 @@ class SvgGenImage {
   }) {
     final _svg.BytesLoader loader;
     if (_isVecFormat) {
-      loader = _vg.AssetBytesLoader(
-        _assetName,
-        assetBundle: bundle,
-        packageName: package,
-      );
+      loader = _vg.AssetBytesLoader(_assetName, assetBundle: bundle, packageName: package);
     } else {
       loader = _svg.SvgAssetLoader(
         _assetName,
@@ -209,9 +213,7 @@ class SvgGenImage {
       placeholderBuilder: placeholderBuilder,
       semanticsLabel: semanticsLabel,
       excludeFromSemantics: excludeFromSemantics,
-      colorFilter:
-          colorFilter ??
-          (color == null ? null : ColorFilter.mode(color, colorBlendMode)),
+      colorFilter: colorFilter ?? (color == null ? null : ColorFilter.mode(color, colorBlendMode)),
       clipBehavior: clipBehavior,
       cacheColorFilter: cacheColorFilter,
     );

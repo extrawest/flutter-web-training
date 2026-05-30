@@ -1,4 +1,4 @@
-part of 'posts_bloc.dart';
+part of 'posts_cubit.dart';
 
 enum PostsStatus { initial, loading, success, failure }
 
