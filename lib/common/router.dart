@@ -4,14 +4,18 @@ import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_web_training/common/screens/open_source_licenses_screen.dart';
 import 'package:flutter_web_training/common/screens/screens.dart';
-import 'package:flutter_web_training/common/services/sentry_service.dart';
 import 'package:flutter_web_training/common/screens/splash_screen.dart';
+import 'package:flutter_web_training/common/services/sentry_service.dart';
+import 'package:flutter_web_training/common/widgets/deferred_screen.dart';
+import 'package:flutter_web_training/common/widgets/page_back_button.dart';
+import 'package:flutter_web_training/common/widgets/skeleton/user_post_feed_skeleton.dart';
+import 'package:flutter_web_training/common/widgets/skeleton/user_profile_skeleton.dart';
 import 'package:flutter_web_training/features/app_update/screens/app_update_required_screen.dart';
-import 'package:flutter_web_training/features/posts/screens/posts_screen.dart';
-import 'package:flutter_web_training/features/users/screens/user_detail_screen.dart';
-import 'package:flutter_web_training/features/users/screens/user_posts_screen.dart';
 import 'package:flutter_web_training/features/users/screens/users_screen.dart';
+import 'package:flutter_web_training/features/users/users_deferred.dart' deferred as users_deferred;
 import 'package:go_router/go_router.dart';
+
+import '../features/posts/screens/posts_screen.dart';
 
 const String splashRoute = '/splash';
 const String homeRoute = '/';
@@ -66,7 +70,15 @@ final goRouter = GoRouter(
             final userId = state.pathParameters['userId'] ?? '';
             return NoTransitionPage(
               key: state.pageKey,
-              child: UserDetailScreen(userId: userId),
+              child: DeferredScreen(
+                libraryLoader: users_deferred.loadLibrary,
+                loading: const Scaffold(
+                  appBar: SubpageAppBar(title: ''),
+                  body: UserProfileSkeleton(),
+                ),
+                screenBuilder: () =>
+                    users_deferred.UserDetailScreen(userId: userId),
+              ),
             );
           },
           routes: [
@@ -76,7 +88,15 @@ final goRouter = GoRouter(
                 final userId = state.pathParameters['userId'] ?? '';
                 return NoTransitionPage(
                   key: state.pageKey,
-                  child: UserPostsScreen(userId: userId),
+                  child: DeferredScreen(
+                    libraryLoader: users_deferred.loadLibrary,
+                    loading: const Scaffold(
+                      appBar: SubpageAppBar(title: 'Posts'),
+                      body: UserPostFeedSkeleton(),
+                    ),
+                    screenBuilder: () =>
+                        users_deferred.UserPostsScreen(userId: userId),
+                  ),
                 );
               },
             ),
@@ -132,4 +152,3 @@ Future<void> _trackRoute(String location) async {
     debugPrint('Analytics logScreenView failed: $e\n$st');
   }
 }
-
