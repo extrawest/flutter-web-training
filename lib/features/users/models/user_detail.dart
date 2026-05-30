@@ -1,5 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import 'user.dart';
+
 part 'user_detail.freezed.dart';
 part 'user_detail.g.dart';
 
@@ -22,6 +24,18 @@ abstract class UserDetail with _$UserDetail {
   }) = _UserDetail;
 
   factory UserDetail.fromJson(Map<String, dynamic> json) => _$UserDetailFromJson(json);
+}
+
+extension UserDetailX on UserDetail {
+  String get fullName => '$firstName $lastName';
+
+  User toUser() => User(
+        id: id,
+        title: title,
+        firstName: firstName,
+        lastName: lastName,
+        picture: picture,
+      );
 }
 
 @freezed

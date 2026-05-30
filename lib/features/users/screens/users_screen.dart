@@ -6,11 +6,16 @@ import 'package:go_router/go_router.dart';
 import '../cubit/users_cubit.dart';
 import '../models/user.dart';
 import '../repositories/users_repository.dart';
-import '../users_list_layout.dart';
 import '../widgets/user_card.dart';
 
 class UsersScreen extends StatelessWidget {
   const UsersScreen({super.key});
+
+  static const _wideBreakpoint = 800.0;
+  static const _maxContentWidth = 1200.0;
+  static const _gridMaxExtent = 280.0;
+  static const _gridAspectRatio = 0.82;
+  static const _gridSpacing = 24.0;
 
   @override
   Widget build(BuildContext context) {
@@ -36,13 +41,11 @@ class UsersScreen extends StatelessWidget {
             if (state.status == UsersStatus.success) {
               return LayoutBuilder(
                 builder: (context, constraints) {
-                  final isWide = constraints.maxWidth > UsersListLayout.wideBreakpoint;
+                  final isWide = constraints.maxWidth > _wideBreakpoint;
 
                   return Center(
                     child: ConstrainedBox(
-                      constraints: const BoxConstraints(
-                        maxWidth: UsersListLayout.maxContentWidth,
-                      ),
+                      constraints: const BoxConstraints(maxWidth: _maxContentWidth),
                       child: isWide
                           ? _UsersGrid(users: state.users)
                           : _UsersList(users: state.users),
@@ -68,12 +71,12 @@ class _UsersGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GridView.builder(
-      padding: const EdgeInsets.all(UsersListLayout.gridSpacing),
+      padding: const EdgeInsets.all(UsersScreen._gridSpacing),
       gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-        maxCrossAxisExtent: UsersListLayout.gridMaxCrossAxisExtent,
-        childAspectRatio: UsersListLayout.gridChildAspectRatio,
-        crossAxisSpacing: UsersListLayout.gridSpacing,
-        mainAxisSpacing: UsersListLayout.gridSpacing,
+        maxCrossAxisExtent: UsersScreen._gridMaxExtent,
+        childAspectRatio: UsersScreen._gridAspectRatio,
+        crossAxisSpacing: UsersScreen._gridSpacing,
+        mainAxisSpacing: UsersScreen._gridSpacing,
       ),
       itemCount: users.length,
       itemBuilder: (context, index) {

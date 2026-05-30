@@ -1,43 +1,43 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_web_training/common/widgets/skeleton/skeleton_container.dart';
-import 'package:flutter_web_training/features/users/users_list_layout.dart';
 
 class UsersListSkeleton extends StatelessWidget {
   const UsersListSkeleton({super.key});
+
+  static const _wideBreakpoint = 800.0;
+  static const _maxContentWidth = 1200.0;
 
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final isWide = constraints.maxWidth > UsersListLayout.wideBreakpoint;
+        final isWide = constraints.maxWidth > _wideBreakpoint;
 
         return Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              maxWidth: UsersListLayout.maxContentWidth,
-            ),
-            child: isWide ? _buildGrid(context) : _buildList(context),
+            constraints: const BoxConstraints(maxWidth: _maxContentWidth),
+            child: isWide ? _buildGrid() : _buildList(),
           ),
         );
       },
     );
   }
 
-  Widget _buildGrid(BuildContext context) {
+  Widget _buildGrid() {
     return GridView.builder(
-      padding: const EdgeInsets.all(UsersListLayout.gridSpacing),
+      padding: const EdgeInsets.all(24),
       itemCount: 8,
       gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-        maxCrossAxisExtent: UsersListLayout.gridMaxCrossAxisExtent,
-        childAspectRatio: UsersListLayout.gridChildAspectRatio,
-        crossAxisSpacing: UsersListLayout.gridSpacing,
-        mainAxisSpacing: UsersListLayout.gridSpacing,
+        maxCrossAxisExtent: 280,
+        childAspectRatio: 0.82,
+        crossAxisSpacing: 24,
+        mainAxisSpacing: 24,
       ),
       itemBuilder: (context, index) => const _UserCardSkeleton(isGrid: true),
     );
   }
 
-  Widget _buildList(BuildContext context) {
+  Widget _buildList() {
     return ListView.separated(
       padding: const EdgeInsets.all(16),
       itemCount: 6,

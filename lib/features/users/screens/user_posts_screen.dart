@@ -4,8 +4,9 @@ import 'package:flutter_web_training/common/widgets/skeleton/user_post_feed_skel
 
 import '../cubit/user_detail_cubit.dart';
 import '../cubit/user_posts_cubit.dart';
+import '../models/user.dart';
+import '../models/user_detail.dart';
 import '../repositories/users_repository.dart';
-import '../widgets/post_card_author.dart';
 import '../widgets/user_post_card.dart';
 
 class UserPostsScreen extends StatelessWidget {
@@ -47,21 +48,14 @@ class UserPostsScreen extends StatelessWidget {
                 return const Center(child: Text('This user has no posts yet.'));
               }
 
-              final author = context.select<UserDetailCubit, PostCardAuthor?>(
+              final author = context.select<UserDetailCubit, User?>(
                 (cubit) {
                   final userState = cubit.state;
                   if (userState.status != UserDetailStatus.success ||
                       userState.user == null) {
                     return null;
                   }
-                  final user = userState.user!;
-                  return PostCardAuthor(
-                    id: user.id,
-                    title: user.title,
-                    firstName: user.firstName,
-                    lastName: user.lastName,
-                    picture: user.picture,
-                  );
+                  return userState.user!.toUser();
                 },
               );
 

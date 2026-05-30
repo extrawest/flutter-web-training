@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../models/user_detail.dart';
-import '../models/user_detail_extensions.dart';
-import 'profile_cover.dart';
 import 'user_avatar.dart';
 import 'user_card.dart';
 
@@ -38,7 +36,7 @@ class UserProfileHeader extends StatelessWidget {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              ProfileCover(seed: user.id),
+              _ProfileCover(seed: user.id),
               Positioned(
                 top: 0,
                 left: 0,
@@ -147,6 +145,45 @@ class UserProfileHeader extends StatelessWidget {
       ],
     );
   }
+}
+
+class _ProfileCover extends StatelessWidget {
+  const _ProfileCover({required this.seed});
+
+  final String seed;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final colors = _gradientForSeed(colorScheme, seed);
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            colors[0].withValues(alpha: 0.9),
+            Color.lerp(colors[1], colorScheme.surface, 0.35)!,
+            colorScheme.surface,
+          ],
+          stops: const [0, 0.55, 1],
+        ),
+      ),
+      child: const SizedBox.expand(),
+    );
+  }
+}
+
+List<Color> _gradientForSeed(ColorScheme scheme, String seed) {
+  final palette = <List<Color>>[
+    [scheme.primary, scheme.secondary],
+    [const Color(0xFF6366F1), const Color(0xFF8B5CF6)],
+    [const Color(0xFF0EA5E9), const Color(0xFF6366F1)],
+    [const Color(0xFF14B8A6), const Color(0xFF3B82F6)],
+  ];
+
+  return palette[seed.hashCode.abs() % palette.length];
 }
 
 class _LocationWrap extends StatelessWidget {

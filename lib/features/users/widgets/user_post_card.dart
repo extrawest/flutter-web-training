@@ -3,9 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_web_training/common/utils/image_proxy_url.dart';
 import 'package:flutter_web_training/common/widgets/skeleton/skeleton_container.dart';
 
+import '../models/user.dart';
 import '../models/user_post.dart';
-import '../utils/post_date_formatter.dart';
-import 'post_card_author.dart';
 import 'user_avatar.dart';
 
 class UserPostCard extends StatelessWidget {
@@ -16,7 +15,7 @@ class UserPostCard extends StatelessWidget {
   });
 
   final UserPost post;
-  final PostCardAuthor? author;
+  final User? author;
 
   @override
   Widget build(BuildContext context) {
@@ -34,7 +33,8 @@ class UserPostCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (author != null) _PostHeader(author: author!, publishDate: post.publishDate),
+          if (author != null)
+            _PostHeader(author: author!, publishDate: post.publishDate),
           _PostImage(imageUrl: post.image),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
@@ -69,7 +69,7 @@ class _PostHeader extends StatelessWidget {
     required this.publishDate,
   });
 
-  final PostCardAuthor author;
+  final User author;
   final String publishDate;
 
   @override
@@ -80,7 +80,7 @@ class _PostHeader extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(14, 14, 14, 10),
       child: Row(
         children: [
-          UserAvatar(user: author.toUser(), radius: 18),
+          UserAvatar(user: author, radius: 18),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
@@ -93,7 +93,7 @@ class _PostHeader extends StatelessWidget {
             ),
           ),
           Text(
-            formatPostDate(publishDate),
+            _formatPostDate(publishDate),
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: colorScheme.onSurfaceVariant,
                 ),
@@ -116,6 +116,7 @@ class _PostImage extends StatelessWidget {
       child: CachedNetworkImage(
         imageUrl: proxiedImageUrl(imageUrl),
         fit: BoxFit.cover,
+        fadeInDuration: Duration.zero,
         placeholder: (_, _) => const SkeletonContainer(
           borderRadius: BorderRadius.zero,
         ),
@@ -181,5 +182,20 @@ class _PostLikesRow extends StatelessWidget {
         ),
       ],
     );
+  }
+}
+
+String _formatPostDate(String dateStr) {
+  const months = [
+    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+  ];
+
+  try {
+    final date = DateTime.parse(dateStr);
+    final day = date.day.toString().padLeft(2, '0');
+    return '${months[date.month - 1]} $day, ${date.year}';
+  } catch (_) {
+    return dateStr;
   }
 }
