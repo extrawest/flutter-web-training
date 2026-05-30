@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
 class PaginationBar extends StatelessWidget {
+  /// hide range label on mobile view
+  static const _statusBreakpoint = 600.0;
+
   const PaginationBar({
     super.key,
     required this.currentPage,
@@ -56,6 +59,7 @@ class PaginationBar extends StatelessWidget {
         child: LayoutBuilder(
           builder: (context, constraints) {
             final stackVertically = constraints.maxWidth < 520;
+            final showRangeStatus = constraints.maxWidth >= _statusBreakpoint;
 
             final status = _StatusText(
               rangeStart: _rangeStart,
@@ -81,17 +85,22 @@ class PaginationBar extends StatelessWidget {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  status,
-                  const SizedBox(height: 12),
+                  if (showRangeStatus) ...[
+                    status,
+                    const SizedBox(height: 12),
+                  ],
                   Center(child: controls),
                 ],
               );
             }
 
             return Row(
+              mainAxisAlignment: showRangeStatus
+                  ? MainAxisAlignment.start
+                  : MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                Expanded(child: status),
+                if (showRangeStatus) Expanded(child: status),
                 controls,
               ],
             );
