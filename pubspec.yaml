@@ -61,6 +61,7 @@ dependencies:
   firebase_analytics_platform_interface: ^6.0.1
   firebase_analytics_web: ^0.6.1+7
   sentry_flutter: ^9.21.0
+  responsive_builder: ^0.7.1
 
 dev_dependencies:
   flutter_test:
