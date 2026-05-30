@@ -25,7 +25,7 @@ val keystoreProperties = Properties().apply {
 }
 
 android {
-    namespace = "com.extrawest.blocstarterapp.flutter_bloc_project_starter"
+    namespace = "com.extrawest.flutterwebtraining"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = "27.0.12077973"
 
@@ -39,7 +39,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.extrawest.blocstarterapp.flutter_bloc_project_starter"
+        applicationId = "com.extrawest.flutterwebtraining"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutterVersionCode

@@ -1,4 +1,4 @@
-package com.extrawest.blocstarterapp.flutter_bloc_project_starter
+package com.extrawest.flutterwebtraining
 
 import io.flutter.embedding.android.FlutterActivity
 
