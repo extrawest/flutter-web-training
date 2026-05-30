@@ -13,7 +13,9 @@ class AppSidebar extends StatelessWidget {
 
   bool _isSelected(String route) {
     if (route == usersRoute || route == homeRoute) {
-      return currentLocation == usersRoute || currentLocation == homeRoute;
+      return currentLocation == usersRoute ||
+          currentLocation == homeRoute ||
+          currentLocation.startsWith('/user/');
     }
     return currentLocation == route;
   }

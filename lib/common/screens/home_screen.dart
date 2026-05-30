@@ -1,20 +1,19 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_web_training/common/router.dart';
 import 'package:flutter_web_training/common/widgets/app_sidebar.dart';
-import 'package:flutter_web_training/features/posts/screens/posts_screen.dart';
-import 'package:flutter_web_training/features/users/screens/users_screen.dart';
 import 'package:go_router/go_router.dart';
 
-class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key});
+class AppShell extends StatelessWidget {
+  const AppShell({super.key, required this.child});
 
-  static const _desktopBreakpoint = 600.0;
-  static const _sidebarWidth = 260.0;
+  final Widget child;
+
+  static const desktopBreakpoint = 600.0;
+  static const sidebarWidth = 260.0;
 
   @override
   Widget build(BuildContext context) {
     final location = GoRouterState.of(context).matchedLocation;
-    final isDesktop = MediaQuery.sizeOf(context).width > _desktopBreakpoint;
+    final isDesktop = MediaQuery.sizeOf(context).width > desktopBreakpoint;
     final colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
@@ -39,7 +38,7 @@ class HomeScreen extends StatelessWidget {
         children: [
           if (isDesktop)
             Container(
-              width: _sidebarWidth,
+              width: sidebarWidth,
               decoration: BoxDecoration(
                 color: colorScheme.surfaceContainerHighest,
                 border: Border(
@@ -50,19 +49,9 @@ class HomeScreen extends StatelessWidget {
               ),
               child: AppSidebar(currentLocation: location),
             ),
-          Expanded(child: _buildContent(location)),
+          Expanded(child: child),
         ],
       ),
     );
-  }
-
-  Widget _buildContent(String location) {
-    if (location == usersRoute || location == homeRoute) {
-      return const UsersScreen();
-    }
-    if (location == postsRoute) {
-      return const PostsScreen();
-    }
-    return const Center(child: Text('Select a section'));
   }
 }
