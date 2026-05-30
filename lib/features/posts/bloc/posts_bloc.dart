@@ -1,10 +1,8 @@
 import 'dart:async';
 
-import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_web_training/common/services/sentry_service.dart';
-import 'package:stream_transform/stream_transform.dart';
 
 import '../models/post.dart';
 import '../repositories/posts_repository.dart';
@@ -13,51 +11,36 @@ part 'posts_event.dart';
 
 part 'posts_state.dart';
 
-const throttleDuration = Duration(milliseconds: 100);
-
-/// [throttleDroppable] Used to run only once in 100 milliseconds, not more often
-EventTransformer<E> throttleDroppable<E>(Duration duration) {
-  return (events, mapper) {
-    return droppable<E>().call(events.throttle(duration), mapper);
-  };
-}
-
 class PostBloc extends Bloc<PostsEvent, PostsState> {
-  final PostsRepository postsRepository;
-
   PostBloc({required this.postsRepository}) : super(const PostsState()) {
-    // This function will run only once in 100 milliseconds, not more often
-    on<PostsFetchEvent>(_onPostFetched,
-        transformer: throttleDroppable(throttleDuration),);
+    on<PostsFetchPageEvent>(_onPostsPageFetched);
   }
 
-  Future<void> _onPostFetched(
-      PostsFetchEvent event, Emitter<PostsState> emit,) async {
-    if (state.hasReachedMax) {
-      return;
-    }
+  final PostsRepository postsRepository;
+
+  Future<void> _onPostsPageFetched(
+    PostsFetchPageEvent event,
+    Emitter<PostsState> emit,
+  ) async {
+    emit(state.copyWith(status: PostsStatus.loading, currentPage: event.page));
 
     try {
-      if (state.status == PostsStatus.initial) {
-        final posts = await postsRepository.fetchPosts();
-        return emit(
-          state.copyWith(
-              status: PostsStatus.success, posts: posts, hasReachedMax: false,),
-        );
-      }
-      final posts =
-          await postsRepository.fetchPosts(startIndex: state.posts.length);
-      posts.isEmpty
-          ? emit(state.copyWith(hasReachedMax: true))
-          : emit(
-              state.copyWith(
-                status: PostsStatus.success,
-                posts: List.of(state.posts)..addAll(posts),
-                hasReachedMax: false,
-              ),
-            );
+      final result = await postsRepository.fetchPosts(page: event.page);
+      emit(
+        state.copyWith(
+          status: PostsStatus.success,
+          posts: result.items,
+          currentPage: result.page,
+          total: result.total,
+          limit: result.limit,
+        ),
+      );
     } catch (e, st) {
-      await SentryService.captureException(e, st, method: 'PostBloc._onPostFetched');
+      await SentryService.captureException(
+        e,
+        st,
+        method: 'PostBloc._onPostsPageFetched',
+      );
       emit(
         state.copyWith(
           status: PostsStatus.failure,

@@ -1,10 +1,11 @@
+import '../../../common/models/paginated_result.dart';
 import '../../../network/api_client.dart';
 import '../models/user.dart';
 import '../models/user_detail.dart';
 import '../models/user_post.dart';
 
 abstract class UsersApiService {
-  Future<List<User>> fetchUsers({int limit = 20});
+  Future<PaginatedResult<User>> fetchUsers({int page = 0, int limit = 20});
   Future<UserDetail> fetchUserDetail(String id);
   Future<List<UserPost>> fetchUserPosts(String id);
 }
@@ -14,13 +15,19 @@ class UsersApiServiceImpl implements UsersApiService {
   UsersApiServiceImpl(this._apiClient);
 
   @override
-  Future<List<User>> fetchUsers({int limit = 20}) async {
+  Future<PaginatedResult<User>> fetchUsers({
+    int page = 0,
+    int limit = 20,
+  }) async {
     try {
-      final response = await _apiClient.get('/user', params: {'limit': '$limit'});
-      final data = response['data'] as List<dynamic>;
-      return data
-          .map((json) => User.fromJson(json as Map<String, dynamic>))
-          .toList();
+      final response = await _apiClient.get(
+        '/user',
+        params: {'page': '$page', 'limit': '$limit'},
+      );
+      return PaginatedResult.fromJson(
+        response as Map<String, dynamic>,
+        User.fromJson,
+      );
     } catch (e) {
       rethrow;
     }

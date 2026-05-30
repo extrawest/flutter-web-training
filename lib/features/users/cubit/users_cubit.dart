@@ -12,18 +12,47 @@ class UsersCubit extends Cubit<UsersState> {
 
   final UsersRepository usersRepository;
 
-  Future<void> fetchUsers() async {
-    emit(state.copyWith(status: UsersStatus.loading));
+  static const _pageSize = 20;
+
+  Future<void> fetchUsers({int page = 0}) async {
+    emit(state.copyWith(status: UsersStatus.loading, currentPage: page));
 
     try {
-      final users = await usersRepository.getUsers();
-      emit(state.copyWith(status: UsersStatus.success, users: users));
+      final result = await usersRepository.getUsers(
+        page: page,
+        limit: _pageSize,
+      );
+      emit(
+        state.copyWith(
+          status: UsersStatus.success,
+          users: result.items,
+          currentPage: result.page,
+          total: result.total,
+          limit: result.limit,
+        ),
+      );
     } catch (e, st) {
       await SentryService.captureException(e, st, method: 'UsersCubit.fetchUsers');
-      emit(state.copyWith(
-        status: UsersStatus.failure,
-        errorMessage: e.toString(),
-      ));
+      emit(
+        state.copyWith(
+          status: UsersStatus.failure,
+          errorMessage: e.toString(),
+        ),
+      );
     }
+  }
+
+  void nextPage() {
+    if (!state.hasNext || state.status == UsersStatus.loading) {
+      return;
+    }
+    fetchUsers(page: state.currentPage + 1);
+  }
+
+  void previousPage() {
+    if (!state.hasPrevious || state.status == UsersStatus.loading) {
+      return;
+    }
+    fetchUsers(page: state.currentPage - 1);
   }
 }

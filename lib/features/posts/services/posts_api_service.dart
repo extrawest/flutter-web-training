@@ -1,14 +1,15 @@
+import '../../../common/models/paginated_result.dart';
 import '../../../common/services/services.dart';
 import '../../../network/api_client.dart';
 import '../models/post.dart';
 
 const int defaultPostsLimit = 20;
-const String postsPath = '/posts';
+const String postsPath = '/post';
 
 abstract class PostsApiService {
   PostsApiService();
 
-  Future<List<Post>> fetchPosts({int startIndex = 0});
+  Future<PaginatedResult<Post>> fetchPosts({int page = 0, int limit = defaultPostsLimit});
 }
 
 class PostsApiServiceImpl implements PostsApiService {
@@ -17,16 +18,32 @@ class PostsApiServiceImpl implements PostsApiService {
   PostsApiServiceImpl(this._apiClient);
 
   @override
-  Future<List<Post>> fetchPosts({int startIndex = 0}) async {
+  Future<PaginatedResult<Post>> fetchPosts({
+    int page = 0,
+    int limit = defaultPostsLimit,
+  }) async {
     try {
-      final postsListResponse = await _apiClient.get(
+      final response = await _apiClient.get(
         postsPath,
-        params: {'_start': '$startIndex'},
+        params: {'page': '$page', 'limit': '$limit'},
       );
-      return postsListResponse.map<Post>((dynamic json) => Post.fromJson(json)).toList();
+      return PaginatedResult.fromJson(
+        response as Map<String, dynamic>,
+        _postFromApiJson,
+      );
     } catch (e) {
       log.severe('_fetchPosts error: $e');
       rethrow;
     }
   }
+}
+
+Post _postFromApiJson(Map<String, dynamic> json) {
+  final map = Map<String, dynamic>.from(json);
+  if (!map.containsKey('title') && map['text'] is String) {
+    final text = map['text'] as String;
+    map['title'] = text.length > 60 ? '${text.substring(0, 60)}…' : text;
+    map['body'] = text;
+  }
+  return Post.fromJson(map);
 }

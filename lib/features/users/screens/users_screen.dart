@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_web_training/common/widgets/pagination_bar.dart';
 import 'package:flutter_web_training/common/widgets/skeleton/users_list_skeleton.dart';
 import 'package:go_router/go_router.dart';
 
@@ -30,7 +31,7 @@ class UsersScreen extends StatelessWidget {
         ),
         body: BlocBuilder<UsersCubit, UsersState>(
           builder: (context, state) {
-            if (state.status == UsersStatus.loading) {
+            if (state.status == UsersStatus.loading && state.users.isEmpty) {
               return const UsersListSkeleton();
             }
 
@@ -38,21 +39,39 @@ class UsersScreen extends StatelessWidget {
               return Center(child: Text('Error: ${state.errorMessage}'));
             }
 
-            if (state.status == UsersStatus.success) {
+            if (state.status == UsersStatus.success ||
+                (state.status == UsersStatus.loading && state.users.isNotEmpty)) {
+              final isLoading = state.status == UsersStatus.loading;
+
               return LayoutBuilder(
                 builder: (context, constraints) {
                   final isWide = constraints.maxWidth > _wideBreakpoint;
-                  final horizontalPadding = _horizontalPadding(constraints.maxWidth);
+                  final horizontalPadding =
+                      _horizontalPadding(constraints.maxWidth);
 
-                  return isWide
-                      ? _UsersGrid(
-                          users: state.users,
-                          horizontalPadding: horizontalPadding,
-                        )
-                      : _UsersList(
-                          users: state.users,
-                          horizontalPadding: horizontalPadding,
-                        );
+                  return Column(
+                    children: [
+                      Expanded(
+                        child: isWide
+                            ? _UsersGrid(
+                                users: state.users,
+                                horizontalPadding: horizontalPadding,
+                              )
+                            : _UsersList(
+                                users: state.users,
+                                horizontalPadding: horizontalPadding,
+                              ),
+                      ),
+                      PaginationBar(
+                        hasPrevious: state.hasPrevious,
+                        hasNext: state.hasNext,
+                        isLoading: isLoading,
+                        onPrevious: () =>
+                            context.read<UsersCubit>().previousPage(),
+                        onNext: () => context.read<UsersCubit>().nextPage(),
+                      ),
+                    ],
+                  );
                 },
               );
             }
