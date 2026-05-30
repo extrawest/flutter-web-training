@@ -28,9 +28,7 @@ Future<void> main() async {
         options.enableLogs = true;
         SentryService.markEnabled();
       },
-      appRunner: _runApp,
     );
-    return;
   }
 
   await _runApp();
