@@ -1,6 +1,6 @@
 // DO NOT EDIT. This is code generated via package:easy_localization/generate.dart
 
-// ignore_for_file: prefer_single_quotes
+// ignore_for_file: prefer_single_quotes, avoid_renaming_method_parameters, constant_identifier_names
 
 import 'dart:ui';
 
@@ -10,18 +10,19 @@ class CodegenLoader extends AssetLoader{
   const CodegenLoader();
 
   @override
-  Future<Map<String, dynamic>> load(String fullPath, Locale locale ) {
+  Future<Map<String, dynamic>?> load(String path, Locale locale) {
     return Future.value(mapLocales[locale.toString()]);
   }
 
-  static const Map<String,dynamic> uk_UA = {
+  static const Map<String,dynamic> _uk_UA = {
   "app_bar": {
-    "title": "Вітаємо домашньому екрані!"
+    "title": "Вітаємо на домашній сторінці!"
   },
   "button": {
-    "cancel": "Відміна"
+    "cancel": "Скасувати"
   },
   "language": {
+    "label": "Мова",
     "english": "Англійська",
     "ukrainian": "Українська"
   },
@@ -37,9 +38,43 @@ class CodegenLoader extends AssetLoader{
   "system": "системна",
   "light": "світла",
   "dark": "темна",
-  "resolution_aware_img": "Приклад використання зображення, яке враховує роздільну здатність екрану"
+  "resolution_aware_img": "Приклад використання зображення з урахуванням роздільної здатності екрану",
+  "app": {
+    "title": "Flutter Web Training",
+    "subtitle": "Навчальний проєкт"
+  },
+  "nav": {
+    "users": "Користувачі",
+    "posts": "Дописи"
+  },
+  "users": {
+    "community": "Спільнота",
+    "profile": "Профіль",
+    "view_profile": "Переглянути профіль",
+    "view_all_posts": "Усі дописи",
+    "posts": "Дописи",
+    "no_posts": "У цього користувача ще немає дописів.",
+    "users_count": "користувачів",
+    "likes": "{} вподобань"
+  },
+  "common": {
+    "error": "Помилка: {}",
+    "load_failed": "Не вдалося завантажити екран: {}"
+  },
+  "pagination": {
+    "showed": "Показано",
+    "of": "з",
+    "previous": "Попередня сторінка",
+    "next": "Наступна сторінка"
+  },
+  "debug": {
+    "title": "Налагодження",
+    "send_test_error": "Надіслати тестову помилку",
+    "reports_to_sentry": "Відправляє в Sentry",
+    "test_error_sent": "Тестову помилку надіслано в Sentry"
+  }
 };
-static const Map<String,dynamic> en_US = {
+static const Map<String,dynamic> _en_US = {
   "app_bar": {
     "title": "Welcome to the home page"
   },
@@ -47,6 +82,7 @@ static const Map<String,dynamic> en_US = {
     "cancel": "Cancel"
   },
   "language": {
+    "label": "Language",
     "english": "English",
     "ukrainian": "Ukrainian"
   },
@@ -62,7 +98,41 @@ static const Map<String,dynamic> en_US = {
   "system": "system",
   "light": "light",
   "dark": "dark",
-  "resolution_aware_img": "Example of resolution-aware image usage"
+  "resolution_aware_img": "Example of resolution-aware image usage",
+  "app": {
+    "title": "Flutter Web Training",
+    "subtitle": "Training project"
+  },
+  "nav": {
+    "users": "Users",
+    "posts": "Posts"
+  },
+  "users": {
+    "community": "Community",
+    "profile": "Profile",
+    "view_profile": "View profile",
+    "view_all_posts": "View all posts",
+    "posts": "Posts",
+    "no_posts": "This user has no posts yet.",
+    "users_count": "users",
+    "likes": "{} likes"
+  },
+  "common": {
+    "error": "Error: {}",
+    "load_failed": "Failed to load screen: {}"
+  },
+  "pagination": {
+    "showed": "Showed",
+    "of": "of",
+    "previous": "Previous page",
+    "next": "Next page"
+  },
+  "debug": {
+    "title": "Debug",
+    "send_test_error": "Send test error",
+    "reports_to_sentry": "Reports to Sentry",
+    "test_error_sent": "Test error sent to Sentry"
+  }
 };
-static const Map<String, Map<String,dynamic>> mapLocales = {"uk_UA": uk_UA, "en_US": en_US};
+static const Map<String, Map<String,dynamic>> mapLocales = {"uk_UA": _uk_UA, "en_US": _en_US};
 }

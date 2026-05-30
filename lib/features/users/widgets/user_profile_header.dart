@@ -1,4 +1,6 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_web_training/generated/generated.dart';
 
 import '../models/user_detail.dart';
 import 'user_avatar.dart';
@@ -84,7 +86,7 @@ class UserProfileHeader extends StatelessWidget {
                         child: FilledButton.icon(
                           onPressed: onViewPosts,
                           icon: const Icon(Icons.grid_view_rounded),
-                          label: const Text('VIEW ALL POSTS'),
+                          label: Text(LocaleKeys.users_view_all_posts.tr()),
                           style: FilledButton.styleFrom(
                             padding: const EdgeInsets.symmetric(vertical: 14),
                           ),

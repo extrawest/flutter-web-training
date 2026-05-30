@@ -1,4 +1,6 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_web_training/generated/generated.dart';
 
 /// Loads a deferred screen once opened
 class DeferredScreen extends StatefulWidget {
@@ -30,7 +32,9 @@ class _DeferredScreenState extends State<DeferredScreen> {
               const Center(child: CircularProgressIndicator());
         }
         if (snapshot.hasError) {
-          return Center(child: Text('Failed to load screen: ${snapshot.error}'));
+          return Center(
+            child: Text(LocaleKeys.common_load_failed.tr(args: ['${snapshot.error}'])),
+          );
         }
         return widget.screenBuilder();
       },

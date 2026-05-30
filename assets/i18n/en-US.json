@@ -6,6 +6,7 @@
     "cancel": "Cancel"
   },
   "language": {
+    "label": "Language",
     "english": "English",
     "ukrainian": "Ukrainian"
   },
@@ -18,9 +19,42 @@
     "other": "You have pushed the button {} times."
   },
   "fetch_posts": "Fetch posts",
-
   "system": "system",
   "light": "light",
   "dark": "dark",
-  "resolution_aware_img": "Example of resolution-aware image usage"
+  "resolution_aware_img": "Example of resolution-aware image usage",
+  "app": {
+    "title": "Flutter Web Training",
+    "subtitle": "Training project"
+  },
+  "nav": {
+    "users": "Users",
+    "posts": "Posts"
+  },
+  "users": {
+    "community": "Community",
+    "profile": "Profile",
+    "view_profile": "View profile",
+    "view_all_posts": "View all posts",
+    "posts": "Posts",
+    "no_posts": "This user has no posts yet.",
+    "users_count": "users",
+    "likes": "{} likes"
+  },
+  "common": {
+    "error": "Error: {}",
+    "load_failed": "Failed to load screen: {}"
+  },
+  "pagination": {
+    "showed": "Showed",
+    "of": "of",
+    "previous": "Previous page",
+    "next": "Next page"
+  },
+  "debug": {
+    "title": "Debug",
+    "send_test_error": "Send test error",
+    "reports_to_sentry": "Reports to Sentry",
+    "test_error_sent": "Test error sent to Sentry"
+  }
 }

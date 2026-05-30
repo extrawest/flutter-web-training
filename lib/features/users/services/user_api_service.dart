@@ -1,4 +1,5 @@
 import '../../../common/models/paginated_result.dart';
+import '../../../common/services/services.dart';
 import '../../../network/api_client.dart';
 import '../models/user.dart';
 import '../models/user_detail.dart';
@@ -29,22 +30,33 @@ class UsersApiServiceImpl implements UsersApiService {
         User.fromJson,
       );
     } catch (e) {
+      log.severe('fetchUsers error: $e');
       rethrow;
     }
   }
 
   @override
   Future<UserDetail> fetchUserDetail(String id) async {
-    final response = await _apiClient.get('/user/$id');
-    return UserDetail.fromJson(response);
+    try {
+      final response = await _apiClient.get('/user/$id');
+      return UserDetail.fromJson(response);
+    } catch (e) {
+      log.severe('fetchUserDetail error: $e');
+      rethrow;
+    }
   }
 
   @override
   Future<List<UserPost>> fetchUserPosts(String id) async {
-    final response = await _apiClient.get('/user/$id/post');
-    final data = response['data'] as List<dynamic>;
-    return data
-        .map((json) => UserPost.fromJson(json as Map<String, dynamic>))
-        .toList();
+    try {
+      final response = await _apiClient.get('/user/$id/post');
+      final data = response['data'] as List<dynamic>;
+      return data
+          .map((json) => UserPost.fromJson(json as Map<String, dynamic>))
+          .toList();
+    } catch (e) {
+      log.severe('fetchUserPosts error: $e');
+      rethrow;
+    }
   }
 }

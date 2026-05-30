@@ -1,6 +1,9 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_web_training/common/services/app_bootstrapper.dart';
+import 'package:flutter_web_training/common/services/logger.dart';
 import 'package:flutter_web_training/common/services/sentry_service.dart';
+import 'package:flutter_web_training/generated/generated.dart';
 
 class SentryDebugPanel extends StatelessWidget {
   const SentryDebugPanel({super.key});
@@ -18,7 +21,7 @@ class SentryDebugPanel extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
           child: Text(
-            'DEBUG',
+            LocaleKeys.debug_title.tr(),
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
                   letterSpacing: 1.2,
                   color: Theme.of(context).colorScheme.outline,
@@ -27,8 +30,8 @@ class SentryDebugPanel extends StatelessWidget {
         ),
         ListTile(
           leading: Icon(Icons.bug_report, color: Theme.of(context).colorScheme.error),
-          title: const Text('Send test error'),
-          subtitle: const Text('Reports to Sentry'),
+          title: Text(LocaleKeys.debug_send_test_error.tr()),
+          subtitle: Text(LocaleKeys.debug_reports_to_sentry.tr()),
           onTap: () => _sendTestError(context),
         ),
       ],
@@ -39,6 +42,7 @@ class SentryDebugPanel extends StatelessWidget {
     try {
       triggerSentryTestError();
     } catch (e, st) {
+      log.severe('SentryDebugPanel._sendTestError', e, st);
       await SentryService.captureException(
         e,
         st,
@@ -50,7 +54,7 @@ class SentryDebugPanel extends StatelessWidget {
       }
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Test error sent to Sentry')),
+        SnackBar(content: Text(LocaleKeys.debug_test_error_sent.tr())),
       );
     }
   }

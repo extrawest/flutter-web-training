@@ -1,7 +1,10 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_web_training/common/router.dart';
 import 'package:flutter_web_training/common/widgets/app_brand_icon.dart';
+import 'package:flutter_web_training/common/widgets/language_switcher.dart';
 import 'package:flutter_web_training/common/widgets/sentry_debug_panel.dart';
+import 'package:flutter_web_training/generated/generated.dart';
 import 'package:go_router/go_router.dart';
 
 class AppSidebar extends StatelessWidget {
@@ -38,16 +41,17 @@ class AppSidebar extends StatelessWidget {
           const SizedBox(height: 8),
           _SidebarNavItem(
             icon: Icons.people_outline,
-            label: 'Users',
+            label: LocaleKeys.nav_users.tr(),
             selected: _isSelected(usersRoute),
             onTap: () => context.go(usersRoute),
           ),
           _SidebarNavItem(
             icon: Icons.article_outlined,
-            label: 'Posts',
+            label: LocaleKeys.nav_posts.tr(),
             selected: _isSelected(postsRoute),
             onTap: () => context.go(postsRoute),
           ),
+          const LanguageSwitcher(),
           const SentryDebugPanel(),
         ],
       ),
@@ -74,14 +78,14 @@ class _SidebarBrand extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Flutter Web Training',
+                  LocaleKeys.app_title.tr(),
                   style: textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w700,
                     letterSpacing: -0.2,
                   ),
                 ),
                 Text(
-                  'Training project',
+                  LocaleKeys.app_subtitle.tr(),
                   style: textTheme.bodySmall?.copyWith(
                     color: colorScheme.onSurfaceVariant,
                   ),
