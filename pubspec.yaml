@@ -82,6 +82,7 @@ flutter:
     - assets/images/
     - assets/svgs/
     - assets/i18n/
+    - web/icons/sidebar_icon.png
   
 flutter_gen:
   output: lib/generated/ 
