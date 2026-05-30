@@ -34,7 +34,7 @@ final goRouter = GoRouter(
   routes: [
     GoRoute(
       path: splashRoute,
-      pageBuilder: (context, state) => _TransitionPage(
+      pageBuilder: (context, state) => NoTransitionPage(
         key: state.pageKey,
         child: const SplashScreen(),
       ),
@@ -48,14 +48,14 @@ final goRouter = GoRouter(
         ),
         GoRoute(
           path: usersRoute,
-          pageBuilder: (context, state) => _TransitionPage(
+          pageBuilder: (context, state) => NoTransitionPage(
             key: state.pageKey,
             child: const UsersScreen(),
           ),
         ),
         GoRoute(
           path: postsRoute,
-          pageBuilder: (context, state) => _TransitionPage(
+          pageBuilder: (context, state) => NoTransitionPage(
             key: state.pageKey,
             child: const PostsScreen(),
           ),
@@ -64,7 +64,7 @@ final goRouter = GoRouter(
           path: userDetailRoute,
           pageBuilder: (context, state) {
             final userId = state.pathParameters['userId'] ?? '';
-            return _TransitionPage(
+            return NoTransitionPage(
               key: state.pageKey,
               child: UserDetailScreen(userId: userId),
             );
@@ -74,7 +74,7 @@ final goRouter = GoRouter(
               path: userPostsSubRoute,
               pageBuilder: (context, state) {
                 final userId = state.pathParameters['userId'] ?? '';
-                return _TransitionPage(
+                return NoTransitionPage(
                   key: state.pageKey,
                   child: UserPostsScreen(userId: userId),
                 );
@@ -86,14 +86,14 @@ final goRouter = GoRouter(
     ),
     GoRoute(
       path: openSourceLicensesPageRoute,
-      pageBuilder: (context, state) => _TransitionPage(
+      pageBuilder: (context, state) => NoTransitionPage(
         key: state.pageKey,
         child: const OpenSourceLicensesScreen(),
       ),
     ),
     GoRoute(
       path: appUpdateRequiredRoute,
-      pageBuilder: (context, state) => _TransitionPage(
+      pageBuilder: (context, state) => NoTransitionPage(
         key: state.pageKey,
         child: const AppUpdateRequiredScreen(),
       ),
@@ -133,10 +133,3 @@ Future<void> _trackRoute(String location) async {
   }
 }
 
-class _TransitionPage extends CustomTransitionPage<dynamic> {
-  _TransitionPage({super.key, required super.child})
-      : super(
-          transitionsBuilder: (context, animation, secondaryAnimation, child) =>
-              FadeTransition(opacity: animation, child: child),
-        );
-}
