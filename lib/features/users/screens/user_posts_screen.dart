@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_web_training/common/widgets/page_back_button.dart';
 import 'package:flutter_web_training/common/widgets/skeleton/user_post_feed_skeleton.dart';
 
 import '../cubit/user_detail_cubit.dart';
@@ -32,7 +33,7 @@ class UserPostsScreen extends StatelessWidget {
         ),
       ],
       child: Scaffold(
-        appBar: AppBar(title: const Text('Posts')),
+        appBar: const SubpageAppBar(title: 'Posts'),
         body: BlocBuilder<UserPostsCubit, UserPostsState>(
           builder: (context, postsState) {
             if (postsState.status == UserPostsStatus.loading) {

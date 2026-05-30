@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 
 import '../models/user_detail.dart';
 import 'user_avatar.dart';
@@ -33,26 +32,7 @@ class UserProfileHeader extends StatelessWidget {
         SizedBox(
           height: coverHeight,
           width: double.infinity,
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              _ProfileCover(seed: user.id),
-              Positioned(
-                top: 0,
-                left: 0,
-                child: SafeArea(
-                  bottom: false,
-                  child: IconButton(
-                    icon: Icon(
-                      Icons.arrow_back_rounded,
-                      color: colorScheme.onSurface,
-                    ),
-                    onPressed: () => context.pop(),
-                  ),
-                ),
-              ),
-            ],
-          ),
+          child: _ProfileCover(seed: user.id),
         ),
         Center(
           child: ConstrainedBox(
