@@ -14,6 +14,8 @@ class PostsList extends StatefulWidget {
 }
 
 class _PostsListState extends State<PostsList> {
+  static const _maxContentWidth = 650.0;
+
   final _scrollController = ScrollController();
 
   @override
@@ -24,29 +26,42 @@ class _PostsListState extends State<PostsList> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<PostBloc, PostsState>(
-      builder: (context, state) {
-        switch (state.status) {
-          case PostsStatus.failure:
-            return const Center(child: Text('failed to fetch posts'));
-          case PostsStatus.success:
-            if (state.posts.isEmpty) {
-              return const Center(child: Text('no posts'));
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final horizontalPadding = _horizontalPadding(constraints.maxWidth);
+
+        return BlocBuilder<PostBloc, PostsState>(
+          builder: (context, state) {
+            switch (state.status) {
+              case PostsStatus.failure:
+                return const Center(child: Text('failed to fetch posts'));
+              case PostsStatus.success:
+                if (state.posts.isEmpty) {
+                  return const Center(child: Text('no posts'));
+                }
+                return ListView.builder(
+                  padding: EdgeInsets.fromLTRB(
+                    horizontalPadding,
+                    12,
+                    horizontalPadding,
+                    12,
+                  ),
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  itemBuilder: (BuildContext context, int index) {
+                    return index >= state.posts.length
+                        ? const BottomLoader()
+                        : PostListItem(post: state.posts[index]);
+                  },
+                  itemCount: state.hasReachedMax
+                      ? state.posts.length
+                      : state.posts.length + 1,
+                  controller: _scrollController,
+                );
+              default:
+                return PostsListSkeleton(horizontalPadding: horizontalPadding);
             }
-            return ListView.builder(
-              itemBuilder: (BuildContext context, int index) {
-                return index >= state.posts.length
-                    ? const BottomLoader()
-                    : PostListItem(post: state.posts[index]);
-              },
-              itemCount: state.hasReachedMax
-                  ? state.posts.length
-                  : state.posts.length + 1,
-              controller: _scrollController,
-            );
-          default:
-            return const PostsListSkeleton();
-        }
+          },
+        );
       },
     );
   }
@@ -63,6 +78,12 @@ class _PostsListState extends State<PostsList> {
     if (_isBottom) {
       context.read<PostBloc>().add(PostsFetchEvent());
     }
+  }
+
+  static double _horizontalPadding(double width) {
+    const minPadding = 16.0;
+    final side = (width - _maxContentWidth) / 2;
+    return side > minPadding ? side : minPadding;
   }
 
   bool get _isBottom {

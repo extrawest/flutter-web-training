@@ -34,59 +34,68 @@ class UserPostsScreen extends StatelessWidget {
       ],
       child: Scaffold(
         appBar: const SubpageAppBar(title: 'Posts'),
-        body: BlocBuilder<UserPostsCubit, UserPostsState>(
-          builder: (context, postsState) {
-            if (postsState.status == UserPostsStatus.loading) {
-              return _centeredFeed(const UserPostFeedSkeleton());
-            }
+        body: LayoutBuilder(
+          builder: (context, constraints) {
+            final horizontalPadding = _horizontalPadding(constraints.maxWidth);
 
-            if (postsState.status == UserPostsStatus.failure) {
-              return Center(child: Text('Error: ${postsState.errorMessage}'));
-            }
+            return BlocBuilder<UserPostsCubit, UserPostsState>(
+              builder: (context, postsState) {
+                if (postsState.status == UserPostsStatus.loading) {
+                  return UserPostFeedSkeleton(
+                    horizontalPadding: horizontalPadding,
+                  );
+                }
 
-            if (postsState.status == UserPostsStatus.success) {
-              if (postsState.posts.isEmpty) {
-                return const Center(child: Text('This user has no posts yet.'));
-              }
+                if (postsState.status == UserPostsStatus.failure) {
+                  return Center(child: Text('Error: ${postsState.errorMessage}'));
+                }
 
-              final author = context.select<UserDetailCubit, User?>(
-                (cubit) {
-                  final userState = cubit.state;
-                  if (userState.status != UserDetailStatus.success ||
-                      userState.user == null) {
-                    return null;
+                if (postsState.status == UserPostsStatus.success) {
+                  if (postsState.posts.isEmpty) {
+                    return const Center(child: Text('This user has no posts yet.'));
                   }
-                  return userState.user!.toUser();
-                },
-              );
 
-              return _centeredFeed(
-                ListView.builder(
-                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-                  itemCount: postsState.posts.length,
-                  itemBuilder: (context, index) {
-                    return UserPostCard(
-                      post: postsState.posts[index],
-                      author: author,
-                    );
-                  },
-                ),
-              );
-            }
+                  final author = context.select<UserDetailCubit, User?>(
+                    (cubit) {
+                      final userState = cubit.state;
+                      if (userState.status != UserDetailStatus.success ||
+                          userState.user == null) {
+                        return null;
+                      }
+                      return userState.user!.toUser();
+                    },
+                  );
 
-            return const SizedBox.shrink();
+                  return ListView.builder(
+                    padding: EdgeInsets.fromLTRB(
+                      horizontalPadding,
+                      16,
+                      horizontalPadding,
+                      24,
+                    ),
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    itemCount: postsState.posts.length,
+                    itemBuilder: (context, index) {
+                      return UserPostCard(
+                        post: postsState.posts[index],
+                        author: author,
+                      );
+                    },
+                  );
+                }
+
+                return const SizedBox.shrink();
+              },
+            );
           },
         ),
       ),
     );
   }
 
-  Widget _centeredFeed(Widget child) {
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: maxFeedWidth),
-        child: child,
-      ),
-    );
+  static double _horizontalPadding(double width) {
+    const minPadding = 16.0;
+    final side = (width - maxFeedWidth) / 2;
+    return side > minPadding ? side : minPadding;
   }
 }

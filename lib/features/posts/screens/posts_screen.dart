@@ -13,7 +13,7 @@ class PostsScreen extends StatelessWidget {
       body: BlocProvider(
         create: (_) => PostBloc(postsRepository: RepositoryProvider.of(context))
           ..add(PostsFetchEvent()),
-        child: const PostsList(),
+        child: const SizedBox.expand(child: PostsList()),
       ),
     );
   }
