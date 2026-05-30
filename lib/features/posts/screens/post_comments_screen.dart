@@ -4,12 +4,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_web_training/common/widgets/page_back_button.dart';
 import 'package:flutter_web_training/common/widgets/pagination_bar.dart';
 import 'package:flutter_web_training/common/widgets/skeleton/post_comments_skeleton.dart';
+import 'package:go_router/go_router.dart';
+import 'package:flutter_web_training/features/comments/repositories/comments_repository.dart';
+import 'package:flutter_web_training/features/comments/widgets/comment_card.dart';
 import 'package:flutter_web_training/generated/generated.dart';
 
 import '../cubit/post_comments_cubit.dart';
-import '../cubit/post_detail_cubit.dart';
-import '../repositories/posts_repository.dart';
-import '../widgets/comment_card.dart';
 
 class PostCommentsScreen extends StatelessWidget {
   const PostCommentsScreen({super.key, required this.postId});
@@ -20,19 +20,10 @@ class PostCommentsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MultiBlocProvider(
-      providers: [
-        BlocProvider(
-          create: (context) => PostDetailCubit(
-            postsRepository: context.read<PostsRepository>(),
-          )..fetchPostDetail(postId),
-        ),
-        BlocProvider(
-          create: (context) => PostCommentsCubit(
-            postsRepository: context.read<PostsRepository>(),
-          )..fetchComments(postId),
-        ),
-      ],
+    return BlocProvider(
+      create: (context) => PostCommentsCubit(
+        commentsRepository: context.read<CommentsRepository>(),
+      )..fetchComments(postId),
       child: Scaffold(
         appBar: SubpageAppBar(title: LocaleKeys.posts_comments.tr()),
         body: LayoutBuilder(
@@ -87,6 +78,10 @@ class PostCommentsScreen extends StatelessWidget {
                                 itemBuilder: (context, index) {
                                   return CommentCard(
                                     comment: commentsState.comments[index],
+                                    onTap: () => context.push(
+                                      '/comment/${commentsState.comments[index].id}',
+                                      extra: commentsState.comments[index],
+                                    ),
                                   );
                                 },
                               ),

@@ -126,7 +126,7 @@ class _PostsGrid extends StatelessWidget {
         final post = posts[index];
         return PostCard(
           post: post,
-          onTap: () => context.push('/post/${post.id}'),
+          onTap: () => context.push('/post/${post.id}', extra: post),
           isGrid: true,
         );
       },
@@ -154,7 +154,7 @@ class _PostsList extends StatelessWidget {
         final post = posts[index];
         return PostCard(
           post: post,
-          onTap: () => context.push('/post/${post.id}'),
+          onTap: () => context.push('/post/${post.id}', extra: post),
           isGrid: false,
         );
       },

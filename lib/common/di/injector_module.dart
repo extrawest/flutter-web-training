@@ -9,6 +9,7 @@ import 'package:flutter_web_training/network/web_socket/web_socket_client.dart';
 import 'package:get_it/get_it.dart';
 import 'package:pub_semver/pub_semver.dart';
 
+import '../../features/comments/services/services.dart';
 import '../../features/posts/services/services.dart';
 import '../../features/users/services/user_api_service.dart';
 import '../../network/interceptors/dummy_api_interceptor.dart';
@@ -45,6 +46,9 @@ class InjectorModule {
       () => PostsApiServiceImpl(
         locator(),
       ),
+    );
+    locator.registerFactory<CommentsApiService>(
+      () => CommentsApiServiceImpl(locator()),
     );
     locator.registerFactory<WebSocketService>(
       () => WebSocketService(

@@ -29,7 +29,8 @@
   },
   "nav": {
     "users": "Users",
-    "posts": "Posts"
+    "posts": "Posts",
+    "comments": "Comments"
   },
   "users": {
     "community": "Community",
@@ -50,6 +51,15 @@
     "no_comments": "No comments yet.",
     "posts_count": "posts",
     "comments_count": "comments"
+  },
+  "comments": {
+    "feed": "Comments",
+    "comment": "Comment",
+    "view_comment": "View comment",
+    "view_post": "View post",
+    "view_author": "View author",
+    "comments_count": "comments",
+    "not_found": "Comment not found. Open it from the comments list."
   },
   "common": {
     "error": "Error: {}",
