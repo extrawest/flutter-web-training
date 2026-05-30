@@ -2,13 +2,27 @@ workflow:
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
 
+variables:
+  FLUTTER_VERSION: "3.44.0"
+  FLUTTER_HOME: "/opt/flutter"
+
 stages:
   - lint
 
 analyze_code:
   stage: lint
-  image: ghcr.io/cirruslabs/flutter:3.44.0
+  image: instrumentisto/flutter:3.41.6
+  cache:
+    key: flutter-${FLUTTER_VERSION}
+    paths:
+      - /opt/flutter/
   before_script:
+    - |
+      if [ ! -x "$FLUTTER_HOME/bin/flutter" ]; then
+        git clone https://github.com/flutter/flutter.git -b "$FLUTTER_VERSION" --depth 1 "$FLUTTER_HOME"
+      fi
+    - export PATH="$FLUTTER_HOME/bin:$PATH"
+    - flutter config --no-analytics
     - flutter --version
     - dart --version
   script:
