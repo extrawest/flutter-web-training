@@ -12,7 +12,7 @@ class PostsScreen extends StatelessWidget {
       appBar: AppBar(title: const Text('Posts')),
       body: BlocProvider(
         create: (_) => PostBloc(postsRepository: RepositoryProvider.of(context))
-          ..add(PostsFetchEvent()),
+          ..add(const PostsFetchPageEvent(0)),
         child: const SizedBox.expand(child: PostsList()),
       ),
     );

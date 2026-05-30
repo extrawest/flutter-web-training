@@ -1,3 +1,4 @@
+import 'package:flutter_web_training/common/models/paginated_result.dart';
 import 'package:flutter_web_training/features/posts/models/post.dart';
 
 import '../services/services.dart';
@@ -7,7 +8,7 @@ abstract class PostsRepository {
 
   PostsRepository(this.postsApiService);
 
-  Future<List<Post>> fetchPosts({int startIndex});
+  Future<PaginatedResult<Post>> fetchPosts({int page = 0, int limit = 20});
 }
 
 class PostsRepositoryImpl implements PostsRepository {
@@ -17,7 +18,6 @@ class PostsRepositoryImpl implements PostsRepository {
   PostsRepositoryImpl({required this.postsApiService});
 
   @override
-  Future<List<Post>> fetchPosts({int startIndex = 0}) async {
-    return await postsApiService.fetchPosts(startIndex: startIndex);
-  }
+  Future<PaginatedResult<Post>> fetchPosts({int page = 0, int limit = 20}) =>
+      postsApiService.fetchPosts(page: page, limit: limit);
 }

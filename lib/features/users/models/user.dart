@@ -15,7 +15,13 @@ abstract class User with _$User {
     required String picture,
   }) = _User;
 
-  factory User.fromJson(Map<String, dynamic> json) => _$UserFromJson(json);
+  factory User.fromJson(Map<String, dynamic> json) => User(
+        id: json['id']?.toString() ?? '',
+        title: json['title']?.toString() ?? '',
+        firstName: json['firstName'] as String? ?? '',
+        lastName: json['lastName'] as String? ?? '',
+        picture: json['picture'] as String? ?? '',
+      );
 }
 
 extension UserX on User {

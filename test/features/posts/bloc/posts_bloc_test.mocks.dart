@@ -3,15 +3,17 @@
 // Do not manually edit this file.
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
-import 'dart:async' as _i5;
+import 'dart:async' as _i6;
 
-import 'package:flutter_web_training/features/posts/models/post.dart' as _i3;
+import 'package:flutter_web_training/common/models/paginated_result.dart'
+    as _i3;
+import 'package:flutter_web_training/features/posts/models/post.dart' as _i4;
 import 'package:flutter_web_training/features/posts/repositories/posts_repository.dart'
-    as _i4;
+    as _i5;
 import 'package:flutter_web_training/features/posts/services/services.dart'
     as _i2;
 import 'package:mockito/mockito.dart' as _i1;
-import 'package:mockito/src/dummies.dart' as _i6;
+import 'package:mockito/src/dummies.dart' as _i7;
 
 // ignore_for_file: type=lint
 // ignore_for_file: avoid_redundant_argument_values
@@ -34,16 +36,22 @@ class _FakePostsApiService_0 extends _i1.SmartFake
     : super(parent, parentInvocation);
 }
 
-class _Fake$PostCopyWith_1<$Res> extends _i1.SmartFake
-    implements _i3.$PostCopyWith<$Res> {
-  _Fake$PostCopyWith_1(Object parent, Invocation parentInvocation)
+class _FakePaginatedResult_1<T> extends _i1.SmartFake
+    implements _i3.PaginatedResult<T> {
+  _FakePaginatedResult_1(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
+}
+
+class _Fake$PostCopyWith_2<$Res> extends _i1.SmartFake
+    implements _i4.$PostCopyWith<$Res> {
+  _Fake$PostCopyWith_2(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
 /// A class which mocks [PostsRepository].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockPostsRepository extends _i1.Mock implements _i4.PostsRepository {
+class MockPostsRepository extends _i1.Mock implements _i5.PostsRepository {
   MockPostsRepository() {
     _i1.throwOnMissingStub(this);
   }
@@ -60,18 +68,29 @@ class MockPostsRepository extends _i1.Mock implements _i4.PostsRepository {
           as _i2.PostsApiService);
 
   @override
-  _i5.Future<List<_i3.Post>> fetchPosts({int? startIndex}) =>
+  _i6.Future<_i3.PaginatedResult<_i4.Post>> fetchPosts({
+    int? page = 0,
+    int? limit = 20,
+  }) =>
       (super.noSuchMethod(
-            Invocation.method(#fetchPosts, [], {#startIndex: startIndex}),
-            returnValue: _i5.Future<List<_i3.Post>>.value(<_i3.Post>[]),
+            Invocation.method(#fetchPosts, [], {#page: page, #limit: limit}),
+            returnValue: _i6.Future<_i3.PaginatedResult<_i4.Post>>.value(
+              _FakePaginatedResult_1<_i4.Post>(
+                this,
+                Invocation.method(#fetchPosts, [], {
+                  #page: page,
+                  #limit: limit,
+                }),
+              ),
+            ),
           )
-          as _i5.Future<List<_i3.Post>>);
+          as _i6.Future<_i3.PaginatedResult<_i4.Post>>);
 }
 
 /// A class which mocks [Post].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockPost extends _i1.Mock implements _i3.Post {
+class MockPost extends _i1.Mock implements _i4.Post {
   MockPost() {
     _i1.throwOnMissingStub(this);
   }
@@ -84,7 +103,7 @@ class MockPost extends _i1.Mock implements _i3.Post {
   String get title =>
       (super.noSuchMethod(
             Invocation.getter(#title),
-            returnValue: _i6.dummyValue<String>(
+            returnValue: _i7.dummyValue<String>(
               this,
               Invocation.getter(#title),
             ),
@@ -95,20 +114,20 @@ class MockPost extends _i1.Mock implements _i3.Post {
   String get body =>
       (super.noSuchMethod(
             Invocation.getter(#body),
-            returnValue: _i6.dummyValue<String>(this, Invocation.getter(#body)),
+            returnValue: _i7.dummyValue<String>(this, Invocation.getter(#body)),
           )
           as String);
 
   @override
-  _i3.$PostCopyWith<_i3.Post> get copyWith =>
+  _i4.$PostCopyWith<_i4.Post> get copyWith =>
       (super.noSuchMethod(
             Invocation.getter(#copyWith),
-            returnValue: _Fake$PostCopyWith_1<_i3.Post>(
+            returnValue: _Fake$PostCopyWith_2<_i4.Post>(
               this,
               Invocation.getter(#copyWith),
             ),
           )
-          as _i3.$PostCopyWith<_i3.Post>);
+          as _i4.$PostCopyWith<_i4.Post>);
 
   @override
   Map<String, dynamic> toJson() =>

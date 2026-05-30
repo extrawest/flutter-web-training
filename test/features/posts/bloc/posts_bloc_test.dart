@@ -1,4 +1,5 @@
 import 'package:bloc_test/bloc_test.dart';
+import 'package:flutter_web_training/common/models/paginated_result.dart';
 import 'package:flutter_web_training/features/posts/posts.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/annotations.dart';
@@ -16,85 +17,98 @@ void main() {
   final post2 = MockPost();
   final exception = Exception('Test');
 
-  final loadedState = const PostsState().copyWith(
-    status: PostsStatus.success,
-    hasReachedMax: false,
-    posts: [post1],
-  );
+  PaginatedResult<Post> pageResult({
+    required List<Post> items,
+    int page = 0,
+    int total = 40,
+    int limit = 20,
+  }) {
+    return PaginatedResult(
+      items: items,
+      total: total,
+      page: page,
+      limit: limit,
+    );
+  }
 
   group('$PostBloc test', () {
     blocTest<PostBloc, PostsState>(
       '''
-      WHEN $PostsFetchEvent is added 
-      AND status is ${PostsStatus.initial} 
-      THEN posts are fetched with empty index 
-      AND proper state is emmitted''',
+      WHEN $PostsFetchPageEvent is added for page 0
+      THEN posts are fetched
+      AND proper state is emitted''',
       setUp: () {
-        when(postsRepository.fetchPosts()).thenAnswer(
-          (_) => Future.value([post1]),
+        when(postsRepository.fetchPosts(page: 0)).thenAnswer(
+          (_) => Future.value(pageResult(items: [post1])),
         );
       },
       build: () => PostBloc(postsRepository: postsRepository),
-      verify: (_) => verify(postsRepository.fetchPosts()).called(1),
-      act: (bloc) => bloc.add(PostsFetchEvent()),
-      expect: () => [loadedState],
-    );
-
-    blocTest<PostBloc, PostsState>(
-      '''
-      WHEN $PostsFetchEvent is added 
-      AND status is ${PostsStatus.success} 
-      AND some posts are already loaded
-      THEN posts is fetched with index equal to posts list length
-      AND proper state is emmitted''',
-      setUp: () {
-        when(postsRepository.fetchPosts(startIndex: 1)).thenAnswer(
-          (_) => Future.value([post2]),
-        );
-      },
-      build: () => PostBloc(postsRepository: postsRepository),
-      seed: () => loadedState,
-      verify: (_) => verify(postsRepository.fetchPosts(startIndex: 1)).called(1),
-      act: (bloc) => bloc.add(PostsFetchEvent()),
+      verify: (_) => verify(postsRepository.fetchPosts(page: 0)).called(1),
+      act: (bloc) => bloc.add(const PostsFetchPageEvent(0)),
       expect: () => [
-        loadedState.copyWith(posts: [...loadedState.posts, post2]),
+        const PostsState(status: PostsStatus.loading),
+        PostsState(
+          status: PostsStatus.success,
+          posts: [post1],
+          total: 40,
+          limit: 20,
+        ),
       ],
     );
 
     blocTest<PostBloc, PostsState>(
       '''
-      WHEN $PostsFetchEvent is added 
-      AND status is ${PostsStatus.success} 
-      AND fetched posts is empty
-      THEN hasReachedMax is true
-      AND proper state is emmitted''',
+      WHEN $PostsFetchPageEvent is added for next page
+      THEN posts are replaced with the new page''',
       setUp: () {
-        when(postsRepository.fetchPosts(startIndex: 1)).thenAnswer(
-          (_) => Future.value([]),
+        when(postsRepository.fetchPosts(page: 1)).thenAnswer(
+          (_) => Future.value(
+            pageResult(items: [post2], page: 1, total: 40),
+          ),
         );
       },
       build: () => PostBloc(postsRepository: postsRepository),
-      seed: () => loadedState,
-      verify: (_) => verify(postsRepository.fetchPosts(startIndex: 1)).called(1),
-      act: (bloc) => bloc.add(PostsFetchEvent()),
+      seed: () => PostsState(
+        status: PostsStatus.success,
+        posts: [post1],
+        currentPage: 0,
+        total: 40,
+        limit: 20,
+      ),
+      verify: (_) => verify(postsRepository.fetchPosts(page: 1)).called(1),
+      act: (bloc) => bloc.add(const PostsFetchPageEvent(1)),
       expect: () => [
-        loadedState.copyWith(hasReachedMax: true),
+        PostsState(
+          status: PostsStatus.loading,
+          posts: [post1],
+          currentPage: 0,
+          total: 40,
+          limit: 20,
+        ),
+        PostsState(
+          status: PostsStatus.success,
+          posts: [post2],
+          currentPage: 1,
+          total: 40,
+          limit: 20,
+        ),
       ],
     );
   });
 
   blocTest<PostBloc, PostsState>(
     '''
-    WHEN $PostsFetchEvent is added 
+    WHEN $PostsFetchPageEvent is added
       AND exception is thrown
-      THEN proper state is emmitted''',
+      THEN proper state is emitted''',
     setUp: () {
-      when(postsRepository.fetchPosts()).thenThrow(exception);
+      when(postsRepository.fetchPosts(page: 0)).thenThrow(exception);
     },
     build: () => PostBloc(postsRepository: postsRepository),
-    verify: (_) => verify(postsRepository.fetchPosts()).called(1),
-    act: (bloc) => bloc.add(PostsFetchEvent()),
+    verify: (_) => verify(postsRepository.fetchPosts(page: 0)).called(1),
+    act: (bloc) => bloc.add(const PostsFetchPageEvent(0)),
     expect: () => [
+      const PostsState(status: PostsStatus.loading),
       PostsState(
         errorMessage: exception.toString(),
         status: PostsStatus.failure,
