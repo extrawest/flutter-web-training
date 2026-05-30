@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_web_training/common/router.dart';
-import 'package:flutter_web_training/common/widgets/app_shell/app_sidebar.dart';
+import 'package:flutter_web_training/common/widgets/app_sidebar.dart';
 import 'package:flutter_web_training/features/users/screens/users_screen.dart';
 import 'package:go_router/go_router.dart';
 
