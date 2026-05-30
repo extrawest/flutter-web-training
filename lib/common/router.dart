@@ -10,15 +10,16 @@ import 'package:flutter_web_training/common/services/logger.dart';
 import 'package:flutter_web_training/common/services/sentry_service.dart';
 import 'package:flutter_web_training/common/widgets/deferred_screen.dart';
 import 'package:flutter_web_training/common/widgets/page_back_button.dart';
+import 'package:flutter_web_training/common/widgets/skeleton/post_comments_skeleton.dart';
 import 'package:flutter_web_training/common/widgets/skeleton/user_post_feed_skeleton.dart';
 import 'package:flutter_web_training/common/widgets/skeleton/user_profile_skeleton.dart';
 import 'package:flutter_web_training/features/app_update/screens/app_update_required_screen.dart';
+import 'package:flutter_web_training/features/posts/posts_deferred.dart' deferred as posts_deferred;
+import 'package:flutter_web_training/features/posts/screens/posts_screen.dart';
 import 'package:flutter_web_training/features/users/screens/users_screen.dart';
 import 'package:flutter_web_training/features/users/users_deferred.dart' deferred as users_deferred;
 import 'package:flutter_web_training/generated/generated.dart';
 import 'package:go_router/go_router.dart';
-
-import '../features/posts/screens/posts_screen.dart';
 
 const String splashRoute = '/splash';
 const String homeRoute = '/';
@@ -27,6 +28,9 @@ const String postsRoute = '/posts';
 
 const String userDetailRoute = '/user/:userId';
 const String userPostsSubRoute = 'posts';
+
+const String postDetailRoute = '/post/:postId';
+const String postCommentsSubRoute = 'comments';
 
 const String openSourceLicensesPageRoute = '/open-source-licenses';
 const String appUpdateRequiredRoute = '/app-update-required-route';
@@ -66,6 +70,44 @@ final goRouter = GoRouter(
             key: state.pageKey,
             child: const PostsScreen(),
           ),
+        ),
+        GoRoute(
+          path: postDetailRoute,
+          pageBuilder: (context, state) {
+            final postId = state.pathParameters['postId'] ?? '';
+            return NoTransitionPage(
+              key: state.pageKey,
+              child: DeferredScreen(
+                libraryLoader: posts_deferred.loadLibrary,
+                loading: Scaffold(
+                  appBar: SubpageAppBar(title: LocaleKeys.posts_post.tr()),
+                  body: const UserPostFeedSkeleton(),
+                ),
+                screenBuilder: () =>
+                    posts_deferred.PostDetailScreen(postId: postId),
+              ),
+            );
+          },
+          routes: [
+            GoRoute(
+              path: postCommentsSubRoute,
+              pageBuilder: (context, state) {
+                final postId = state.pathParameters['postId'] ?? '';
+                return NoTransitionPage(
+                  key: state.pageKey,
+                  child: DeferredScreen(
+                    libraryLoader: posts_deferred.loadLibrary,
+                    loading: Scaffold(
+                      appBar: SubpageAppBar(title: LocaleKeys.posts_comments.tr()),
+                      body: const PostCommentsSkeleton(),
+                    ),
+                    screenBuilder: () =>
+                        posts_deferred.PostCommentsScreen(postId: postId),
+                  ),
+                );
+              },
+            ),
+          ],
         ),
         GoRoute(
           path: userDetailRoute,

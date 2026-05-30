@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Post {
 
- int get id; String get title; String get body;
+ String get id; String get image; int get likes; List<String> get tags; String get text; String get publishDate; String? get updatedDate; User get owner;
 /// Create a copy of Post
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -28,16 +28,16 @@ $PostCopyWith<Post> get copyWith => _$PostCopyWithImpl<Post>(this as Post, _$ide
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Post&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.body, body) || other.body == body));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Post&&(identical(other.id, id) || other.id == id)&&(identical(other.image, image) || other.image == image)&&(identical(other.likes, likes) || other.likes == likes)&&const DeepCollectionEquality().equals(other.tags, tags)&&(identical(other.text, text) || other.text == text)&&(identical(other.publishDate, publishDate) || other.publishDate == publishDate)&&(identical(other.updatedDate, updatedDate) || other.updatedDate == updatedDate)&&(identical(other.owner, owner) || other.owner == owner));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,title,body);
+int get hashCode => Object.hash(runtimeType,id,image,likes,const DeepCollectionEquality().hash(tags),text,publishDate,updatedDate,owner);
 
 @override
 String toString() {
-  return 'Post(id: $id, title: $title, body: $body)';
+  return 'Post(id: $id, image: $image, likes: $likes, tags: $tags, text: $text, publishDate: $publishDate, updatedDate: $updatedDate, owner: $owner)';
 }
 
 
@@ -48,11 +48,11 @@ abstract mixin class $PostCopyWith<$Res>  {
   factory $PostCopyWith(Post value, $Res Function(Post) _then) = _$PostCopyWithImpl;
 @useResult
 $Res call({
- int id, String title, String body
+ String id, String image, int likes, List<String> tags, String text, String publishDate, String? updatedDate, User owner
 });
 
 
-
+$UserCopyWith<$Res> get owner;
 
 }
 /// @nodoc
@@ -65,15 +65,29 @@ class _$PostCopyWithImpl<$Res>
 
 /// Create a copy of Post
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? title = null,Object? body = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? image = null,Object? likes = null,Object? tags = null,Object? text = null,Object? publishDate = null,Object? updatedDate = freezed,Object? owner = null,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
-as int,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
-as String,body: null == body ? _self.body : body // ignore: cast_nullable_to_non_nullable
-as String,
+as String,image: null == image ? _self.image : image // ignore: cast_nullable_to_non_nullable
+as String,likes: null == likes ? _self.likes : likes // ignore: cast_nullable_to_non_nullable
+as int,tags: null == tags ? _self.tags : tags // ignore: cast_nullable_to_non_nullable
+as List<String>,text: null == text ? _self.text : text // ignore: cast_nullable_to_non_nullable
+as String,publishDate: null == publishDate ? _self.publishDate : publishDate // ignore: cast_nullable_to_non_nullable
+as String,updatedDate: freezed == updatedDate ? _self.updatedDate : updatedDate // ignore: cast_nullable_to_non_nullable
+as String?,owner: null == owner ? _self.owner : owner // ignore: cast_nullable_to_non_nullable
+as User,
   ));
 }
-
+/// Create a copy of Post
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$UserCopyWith<$Res> get owner {
+  
+  return $UserCopyWith<$Res>(_self.owner, (value) {
+    return _then(_self.copyWith(owner: value));
+  });
+}
 }
 
 
@@ -155,10 +169,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  String title,  String body)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String image,  int likes,  List<String> tags,  String text,  String publishDate,  String? updatedDate,  User owner)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Post() when $default != null:
-return $default(_that.id,_that.title,_that.body);case _:
+return $default(_that.id,_that.image,_that.likes,_that.tags,_that.text,_that.publishDate,_that.updatedDate,_that.owner);case _:
   return orElse();
 
 }
@@ -176,10 +190,10 @@ return $default(_that.id,_that.title,_that.body);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  String title,  String body)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String image,  int likes,  List<String> tags,  String text,  String publishDate,  String? updatedDate,  User owner)  $default,) {final _that = this;
 switch (_that) {
 case _Post():
-return $default(_that.id,_that.title,_that.body);case _:
+return $default(_that.id,_that.image,_that.likes,_that.tags,_that.text,_that.publishDate,_that.updatedDate,_that.owner);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -196,10 +210,10 @@ return $default(_that.id,_that.title,_that.body);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  String title,  String body)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String image,  int likes,  List<String> tags,  String text,  String publishDate,  String? updatedDate,  User owner)?  $default,) {final _that = this;
 switch (_that) {
 case _Post() when $default != null:
-return $default(_that.id,_that.title,_that.body);case _:
+return $default(_that.id,_that.image,_that.likes,_that.tags,_that.text,_that.publishDate,_that.updatedDate,_that.owner);case _:
   return null;
 
 }
@@ -208,15 +222,26 @@ return $default(_that.id,_that.title,_that.body);case _:
 }
 
 /// @nodoc
-@JsonSerializable()
 
+@JsonSerializable(fieldRename: FieldRename.none)
 class _Post implements Post {
-  const _Post({required this.id, required this.title, required this.body});
+  const _Post({required this.id, required this.image, required this.likes, required final  List<String> tags, required this.text, required this.publishDate, this.updatedDate, required this.owner}): _tags = tags;
   factory _Post.fromJson(Map<String, dynamic> json) => _$PostFromJson(json);
 
-@override final  int id;
-@override final  String title;
-@override final  String body;
+@override final  String id;
+@override final  String image;
+@override final  int likes;
+ final  List<String> _tags;
+@override List<String> get tags {
+  if (_tags is EqualUnmodifiableListView) return _tags;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_tags);
+}
+
+@override final  String text;
+@override final  String publishDate;
+@override final  String? updatedDate;
+@override final  User owner;
 
 /// Create a copy of Post
 /// with the given fields replaced by the non-null parameter values.
@@ -231,16 +256,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Post&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.body, body) || other.body == body));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Post&&(identical(other.id, id) || other.id == id)&&(identical(other.image, image) || other.image == image)&&(identical(other.likes, likes) || other.likes == likes)&&const DeepCollectionEquality().equals(other._tags, _tags)&&(identical(other.text, text) || other.text == text)&&(identical(other.publishDate, publishDate) || other.publishDate == publishDate)&&(identical(other.updatedDate, updatedDate) || other.updatedDate == updatedDate)&&(identical(other.owner, owner) || other.owner == owner));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,title,body);
+int get hashCode => Object.hash(runtimeType,id,image,likes,const DeepCollectionEquality().hash(_tags),text,publishDate,updatedDate,owner);
 
 @override
 String toString() {
-  return 'Post(id: $id, title: $title, body: $body)';
+  return 'Post(id: $id, image: $image, likes: $likes, tags: $tags, text: $text, publishDate: $publishDate, updatedDate: $updatedDate, owner: $owner)';
 }
 
 
@@ -251,11 +276,11 @@ abstract mixin class _$PostCopyWith<$Res> implements $PostCopyWith<$Res> {
   factory _$PostCopyWith(_Post value, $Res Function(_Post) _then) = __$PostCopyWithImpl;
 @override @useResult
 $Res call({
- int id, String title, String body
+ String id, String image, int likes, List<String> tags, String text, String publishDate, String? updatedDate, User owner
 });
 
 
-
+@override $UserCopyWith<$Res> get owner;
 
 }
 /// @nodoc
@@ -268,16 +293,30 @@ class __$PostCopyWithImpl<$Res>
 
 /// Create a copy of Post
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? title = null,Object? body = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? image = null,Object? likes = null,Object? tags = null,Object? text = null,Object? publishDate = null,Object? updatedDate = freezed,Object? owner = null,}) {
   return _then(_Post(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
-as int,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
-as String,body: null == body ? _self.body : body // ignore: cast_nullable_to_non_nullable
-as String,
+as String,image: null == image ? _self.image : image // ignore: cast_nullable_to_non_nullable
+as String,likes: null == likes ? _self.likes : likes // ignore: cast_nullable_to_non_nullable
+as int,tags: null == tags ? _self._tags : tags // ignore: cast_nullable_to_non_nullable
+as List<String>,text: null == text ? _self.text : text // ignore: cast_nullable_to_non_nullable
+as String,publishDate: null == publishDate ? _self.publishDate : publishDate // ignore: cast_nullable_to_non_nullable
+as String,updatedDate: freezed == updatedDate ? _self.updatedDate : updatedDate // ignore: cast_nullable_to_non_nullable
+as String?,owner: null == owner ? _self.owner : owner // ignore: cast_nullable_to_non_nullable
+as User,
   ));
 }
 
-
+/// Create a copy of Post
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$UserCopyWith<$Res> get owner {
+  
+  return $UserCopyWith<$Res>(_self.owner, (value) {
+    return _then(_self.copyWith(owner: value));
+  });
+}
 }
 
 // dart format on

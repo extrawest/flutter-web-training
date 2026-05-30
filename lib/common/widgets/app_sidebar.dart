@@ -21,6 +21,10 @@ class AppSidebar extends StatelessWidget {
           currentLocation == homeRoute ||
           currentLocation.startsWith('/user/');
     }
+    if (route == postsRoute) {
+      return currentLocation == postsRoute ||
+          currentLocation.startsWith('/post/');
+    }
     return currentLocation == route;
   }
 
