@@ -1,0 +1,16 @@
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+
+stages:
+  - lint
+
+analyze_code:
+  stage: lint
+  image: instrumentisto/flutter:3.41.6
+  before_script:
+    - flutter --version
+  script:
+    - flutter pub get
+    - flutter analyze --fatal-warnings --no-fatal-infos
+    - flutter test
