@@ -36,30 +36,31 @@ class PostsList extends StatelessWidget {
             return Column(
               children: [
                 Expanded(
-                  child: ListView.builder(
-                    padding: EdgeInsets.fromLTRB(
-                      horizontalPadding,
-                      12,
-                      horizontalPadding,
-                      12,
-                    ),
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    itemCount: state.posts.length,
-                    itemBuilder: (context, index) {
-                      return PostListItem(post: state.posts[index]);
-                    },
-                  ),
+                  child: isLoading
+                      ? PostsListSkeleton(horizontalPadding: horizontalPadding)
+                      : ListView.builder(
+                          padding: EdgeInsets.fromLTRB(
+                            horizontalPadding,
+                            12,
+                            horizontalPadding,
+                            12,
+                          ),
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          itemCount: state.posts.length,
+                          itemBuilder: (context, index) {
+                            return PostListItem(post: state.posts[index]);
+                          },
+                        ),
                 ),
                 PaginationBar(
-                  hasPrevious: state.hasPrevious,
-                  hasNext: state.hasNext,
-                  isLoading: isLoading,
-                  onPrevious: () => context.read<PostBloc>().add(
-                        PostsFetchPageEvent(state.currentPage - 1),
-                      ),
-                  onNext: () => context.read<PostBloc>().add(
-                        PostsFetchPageEvent(state.currentPage + 1),
-                      ),
+                  currentPage: state.currentPage,
+                  totalItems: state.total,
+                  pageSize: state.limit,
+                  itemsOnPage: state.posts.length,
+                  itemLabel: 'posts',
+                  onPageSelected: (page) => context
+                      .read<PostBloc>()
+                      .add(PostsFetchPageEvent(page)),
                 ),
               ],
             );

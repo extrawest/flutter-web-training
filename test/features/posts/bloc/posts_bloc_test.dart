@@ -46,7 +46,7 @@ void main() {
       verify: (_) => verify(postsRepository.fetchPosts(page: 0)).called(1),
       act: (bloc) => bloc.add(const PostsFetchPageEvent(0)),
       expect: () => [
-        const PostsState(status: PostsStatus.loading, currentPage: 0),
+        const PostsState(status: PostsStatus.loading),
         PostsState(
           status: PostsStatus.success,
           posts: [post1],
@@ -81,7 +81,7 @@ void main() {
         PostsState(
           status: PostsStatus.loading,
           posts: [post1],
-          currentPage: 1,
+          currentPage: 0,
           total: 40,
           limit: 20,
         ),
@@ -108,7 +108,7 @@ void main() {
     verify: (_) => verify(postsRepository.fetchPosts(page: 0)).called(1),
     act: (bloc) => bloc.add(const PostsFetchPageEvent(0)),
     expect: () => [
-      const PostsState(status: PostsStatus.loading, currentPage: 0),
+      const PostsState(status: PostsStatus.loading),
       PostsState(
         errorMessage: exception.toString(),
         status: PostsStatus.failure,

@@ -22,7 +22,7 @@ class PostBloc extends Bloc<PostsEvent, PostsState> {
     PostsFetchPageEvent event,
     Emitter<PostsState> emit,
   ) async {
-    emit(state.copyWith(status: PostsStatus.loading, currentPage: event.page));
+    emit(state.copyWith(status: PostsStatus.loading));
 
     try {
       final result = await postsRepository.fetchPosts(page: event.page);

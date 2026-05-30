@@ -15,7 +15,7 @@ class UsersCubit extends Cubit<UsersState> {
   static const _pageSize = 20;
 
   Future<void> fetchUsers({int page = 0}) async {
-    emit(state.copyWith(status: UsersStatus.loading, currentPage: page));
+    emit(state.copyWith(status: UsersStatus.loading));
 
     try {
       final result = await usersRepository.getUsers(
@@ -42,17 +42,23 @@ class UsersCubit extends Cubit<UsersState> {
     }
   }
 
-  void nextPage() {
-    if (!state.hasNext || state.status == UsersStatus.loading) {
+  void goToPage(int page) {
+    if (page < 0 ||
+        page == state.currentPage ||
+        state.status == UsersStatus.loading) {
       return;
     }
-    fetchUsers(page: state.currentPage + 1);
+    final lastPage = _lastPageIndex;
+    if (page > lastPage) {
+      return;
+    }
+    fetchUsers(page: page);
   }
 
-  void previousPage() {
-    if (!state.hasPrevious || state.status == UsersStatus.loading) {
-      return;
+  int get _lastPageIndex {
+    if (state.limit <= 0 || state.total <= 0) {
+      return 0;
     }
-    fetchUsers(page: state.currentPage - 1);
+    return (state.total - 1) ~/ state.limit;
   }
 }

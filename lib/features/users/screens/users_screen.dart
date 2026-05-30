@@ -52,23 +52,26 @@ class UsersScreen extends StatelessWidget {
                   return Column(
                     children: [
                       Expanded(
-                        child: isWide
-                            ? _UsersGrid(
-                                users: state.users,
-                                horizontalPadding: horizontalPadding,
-                              )
-                            : _UsersList(
-                                users: state.users,
-                                horizontalPadding: horizontalPadding,
-                              ),
+                        child: isLoading
+                            ? const UsersListSkeleton()
+                            : isWide
+                                ? _UsersGrid(
+                                    users: state.users,
+                                    horizontalPadding: horizontalPadding,
+                                  )
+                                : _UsersList(
+                                    users: state.users,
+                                    horizontalPadding: horizontalPadding,
+                                  ),
                       ),
                       PaginationBar(
-                        hasPrevious: state.hasPrevious,
-                        hasNext: state.hasNext,
-                        isLoading: isLoading,
-                        onPrevious: () =>
-                            context.read<UsersCubit>().previousPage(),
-                        onNext: () => context.read<UsersCubit>().nextPage(),
+                        currentPage: state.currentPage,
+                        totalItems: state.total,
+                        pageSize: state.limit,
+                        itemsOnPage: state.users.length,
+                        itemLabel: 'users',
+                        onPageSelected: (page) =>
+                            context.read<UsersCubit>().goToPage(page),
                       ),
                     ],
                   );
