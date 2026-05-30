@@ -2,14 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_web_training/common/widgets/skeleton/skeleton_container.dart';
 
 class UserPostFeedSkeleton extends StatelessWidget {
-  const UserPostFeedSkeleton({super.key});
+  const UserPostFeedSkeleton({super.key, this.horizontalPadding = 16});
+
+  final double horizontalPadding;
 
   @override
   Widget build(BuildContext context) {
     final borderColor = Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.08);
 
     return ListView.separated(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+      padding: EdgeInsets.fromLTRB(horizontalPadding, 16, horizontalPadding, 16),
+      physics: const AlwaysScrollableScrollPhysics(),
       itemCount: 4,
       separatorBuilder: (_, _) => const SizedBox(height: 16),
       itemBuilder: (context, index) {

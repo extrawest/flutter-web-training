@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_web_training/common/router.dart';
 import 'package:flutter_web_training/common/widgets/app_sidebar.dart';
+import 'package:flutter_web_training/features/posts/screens/posts_screen.dart';
 import 'package:flutter_web_training/features/users/screens/users_screen.dart';
 import 'package:go_router/go_router.dart';
 
@@ -60,7 +61,7 @@ class HomeScreen extends StatelessWidget {
       return const UsersScreen();
     }
     if (location == postsRoute) {
-      return const Center(child: Text('Posts list will be here'));
+      return const PostsScreen();
     }
     return const Center(child: Text('Select a section'));
   }

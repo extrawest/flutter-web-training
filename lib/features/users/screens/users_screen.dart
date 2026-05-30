@@ -42,15 +42,17 @@ class UsersScreen extends StatelessWidget {
               return LayoutBuilder(
                 builder: (context, constraints) {
                   final isWide = constraints.maxWidth > _wideBreakpoint;
+                  final horizontalPadding = _horizontalPadding(constraints.maxWidth);
 
-                  return Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: _maxContentWidth),
-                      child: isWide
-                          ? _UsersGrid(users: state.users)
-                          : _UsersList(users: state.users),
-                    ),
-                  );
+                  return isWide
+                      ? _UsersGrid(
+                          users: state.users,
+                          horizontalPadding: horizontalPadding,
+                        )
+                      : _UsersList(
+                          users: state.users,
+                          horizontalPadding: horizontalPadding,
+                        );
                 },
               );
             }
@@ -61,17 +63,32 @@ class UsersScreen extends StatelessWidget {
       ),
     );
   }
+
+  static double _horizontalPadding(double width) {
+    final side = (width - _maxContentWidth) / 2;
+    return side > _gridSpacing ? side : _gridSpacing;
+  }
 }
 
 class _UsersGrid extends StatelessWidget {
-  const _UsersGrid({required this.users});
+  const _UsersGrid({
+    required this.users,
+    required this.horizontalPadding,
+  });
 
   final List<User> users;
+  final double horizontalPadding;
 
   @override
   Widget build(BuildContext context) {
     return GridView.builder(
-      padding: const EdgeInsets.all(UsersScreen._gridSpacing),
+      padding: EdgeInsets.fromLTRB(
+        horizontalPadding,
+        UsersScreen._gridSpacing,
+        horizontalPadding,
+        UsersScreen._gridSpacing,
+      ),
+      physics: const AlwaysScrollableScrollPhysics(),
       gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
         maxCrossAxisExtent: UsersScreen._gridMaxExtent,
         childAspectRatio: UsersScreen._gridAspectRatio,
@@ -92,14 +109,19 @@ class _UsersGrid extends StatelessWidget {
 }
 
 class _UsersList extends StatelessWidget {
-  const _UsersList({required this.users});
+  const _UsersList({
+    required this.users,
+    required this.horizontalPadding,
+  });
 
   final List<User> users;
+  final double horizontalPadding;
 
   @override
   Widget build(BuildContext context) {
     return ListView.separated(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.fromLTRB(horizontalPadding, 16, horizontalPadding, 16),
+      physics: const AlwaysScrollableScrollPhysics(),
       itemCount: users.length,
       separatorBuilder: (_, _) => const SizedBox(height: 12),
       itemBuilder: (context, index) {

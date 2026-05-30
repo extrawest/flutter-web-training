@@ -2,12 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_web_training/common/widgets/skeleton/skeleton_container.dart';
 
 class PostsListSkeleton extends StatelessWidget {
-  const PostsListSkeleton({super.key});
+  const PostsListSkeleton({super.key, this.horizontalPadding = 16});
+
+  final double horizontalPadding;
 
   @override
   Widget build(BuildContext context) {
     return ListView.separated(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      padding: EdgeInsets.fromLTRB(horizontalPadding, 12, horizontalPadding, 12),
+      physics: const AlwaysScrollableScrollPhysics(),
       itemCount: 8,
       separatorBuilder: (_, _) => const SizedBox(height: 12),
       itemBuilder: (context, index) => const _PostItemSkeleton(),

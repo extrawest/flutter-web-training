@@ -13,19 +13,25 @@ class UsersListSkeleton extends StatelessWidget {
       builder: (context, constraints) {
         final isWide = constraints.maxWidth > _wideBreakpoint;
 
-        return Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: _maxContentWidth),
-            child: isWide ? _buildGrid() : _buildList(),
-          ),
-        );
+        final horizontalPadding = _horizontalPadding(constraints.maxWidth);
+
+        return isWide
+            ? _buildGrid(horizontalPadding)
+            : _buildList(horizontalPadding);
       },
     );
   }
 
-  Widget _buildGrid() {
+  static double _horizontalPadding(double width) {
+    const gridSpacing = 24.0;
+    final side = (width - _maxContentWidth) / 2;
+    return side > gridSpacing ? side : gridSpacing;
+  }
+
+  Widget _buildGrid(double horizontalPadding) {
     return GridView.builder(
-      padding: const EdgeInsets.all(24),
+      padding: EdgeInsets.fromLTRB(horizontalPadding, 24, horizontalPadding, 24),
+      physics: const AlwaysScrollableScrollPhysics(),
       itemCount: 8,
       gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
         maxCrossAxisExtent: 280,
@@ -37,9 +43,10 @@ class UsersListSkeleton extends StatelessWidget {
     );
   }
 
-  Widget _buildList() {
+  Widget _buildList(double horizontalPadding) {
     return ListView.separated(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.fromLTRB(horizontalPadding, 16, horizontalPadding, 16),
+      physics: const AlwaysScrollableScrollPhysics(),
       itemCount: 6,
       separatorBuilder: (_, _) => const SizedBox(height: 12),
       itemBuilder: (context, index) => const _UserCardSkeleton(isGrid: false),
