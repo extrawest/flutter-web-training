@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_web_training/common/widgets/paginated_list_layout.dart';
 import 'package:flutter_web_training/common/widgets/pagination_bar.dart';
 import 'package:flutter_web_training/common/widgets/skeleton/posts_list_skeleton.dart';
 import 'package:flutter_web_training/generated/generated.dart';
@@ -28,83 +29,60 @@ class PostsScreen extends StatelessWidget {
       )..fetchPosts(),
       child: BlocBuilder<PostsCubit, PostsState>(
         builder: (context, state) {
+          final hasPosts = state.posts.isNotEmpty;
+          final isLoaded = state.status == PostsStatus.success ||
+              (state.status == PostsStatus.loading && hasPosts);
+
           return PaginatedPageScaffold(
             appBar: AppBar(
               title: Text(LocaleKeys.posts_feed.tr()),
             ),
-            body: _buildBody(context, state),
+            body: PaginatedListBody(
+              showInitialLoading: state.status == PostsStatus.loading && !hasPosts,
+              showRefreshLoading: state.status == PostsStatus.loading && hasPosts,
+              isFailure: state.status == PostsStatus.failure,
+              errorMessage: state.errorMessage,
+              loading: const PostsListSkeleton(),
+              content: isLoaded
+                  ? LayoutBuilder(
+                      builder: (context, constraints) {
+                        final isWide = constraints.maxWidth > _wideBreakpoint;
+                        final horizontalPadding = paginatedHorizontalPadding(
+                          constraints.maxWidth,
+                          maxContentWidth: _maxContentWidth,
+                          minPadding: _gridSpacing,
+                        );
+                        final pagination = paginatedBar(
+                          total: state.total,
+                          currentPage: state.currentPage,
+                          limit: state.limit,
+                          itemsOnPage: state.posts.length,
+                          itemLabel: LocaleKeys.posts_posts_count.tr(),
+                          onPageSelected: (page) =>
+                              context.read<PostsCubit>().goToPage(page),
+                        );
+
+                        if (isWide) {
+                          return _PostsGrid(
+                            posts: state.posts,
+                            horizontalPadding: horizontalPadding,
+                            pagination: pagination,
+                          );
+                        }
+
+                        return _PostsList(
+                          posts: state.posts,
+                          horizontalPadding: horizontalPadding,
+                          pagination: pagination,
+                        );
+                      },
+                    )
+                  : const SizedBox.shrink(),
+            ),
           );
         },
       ),
     );
-  }
-
-  Widget _buildBody(BuildContext context, PostsState state) {
-    if (state.status == PostsStatus.loading && state.posts.isEmpty) {
-      return const PostsListSkeleton();
-    }
-
-    if (state.status == PostsStatus.failure) {
-      return Center(
-        child: Text(LocaleKeys.common_error.tr(args: [state.errorMessage ?? ''])),
-      );
-    }
-
-    if (state.status == PostsStatus.success ||
-        (state.status == PostsStatus.loading && state.posts.isNotEmpty)) {
-      if (state.status == PostsStatus.loading) {
-        return const PostsListSkeleton();
-      }
-
-      final pagination = _buildPaginationBar(context, state);
-
-      return LayoutBuilder(
-        builder: (context, constraints) {
-          final isWide = constraints.maxWidth > _wideBreakpoint;
-          final horizontalPadding = _horizontalPadding(constraints.maxWidth);
-
-          if (isWide) {
-            return _PostsGrid(
-              posts: state.posts,
-              horizontalPadding: horizontalPadding,
-              pagination: pagination,
-            );
-          }
-
-          return _PostsList(
-            posts: state.posts,
-            horizontalPadding: horizontalPadding,
-            pagination: pagination,
-          );
-        },
-      );
-    }
-
-    return const SizedBox.shrink();
-  }
-
-  PaginationBar? _buildPaginationBar(BuildContext context, PostsState state) {
-    final showPagination = (state.status == PostsStatus.success ||
-            (state.status == PostsStatus.loading && state.posts.isNotEmpty)) &&
-        state.total > 0;
-
-    if (!showPagination) {
-      return null;
-    }
-
-    return PaginationBar(
-      currentPage: state.currentPage,
-      totalItems: state.total,
-      pageSize: state.limit,
-      itemsOnPage: state.posts.length,
-      itemLabel: LocaleKeys.posts_posts_count.tr(),
-      onPageSelected: (page) => context.read<PostsCubit>().goToPage(page),
-    );
-  }
-
-  static double _horizontalPadding(double width) {
-    final side = (width - _maxContentWidth) / 2;
-    return side > _gridSpacing ? side : _gridSpacing;
   }
 }
 

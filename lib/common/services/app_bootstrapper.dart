@@ -7,13 +7,14 @@ import 'package:flutter/services.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_strategy/url_strategy.dart';
 
+export '../utils/flutter_flavor.dart';
+
 import '../di/injector_module.dart';
+import '../utils/flutter_flavor.dart';
 import '../utils/utils.dart';
 import 'localization_service.dart';
 import 'logger.dart';
 import 'theme_box.dart';
-
-AppFlavor flutterFlavor = AppFlavor.prod;
 
 class AppBootstrapper {
   Future<void> bootstrap() async {

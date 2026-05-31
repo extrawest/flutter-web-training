@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_web_training/common/widgets/paginated_list_layout.dart';
 import 'package:flutter_web_training/common/widgets/pagination_bar.dart';
 import 'package:flutter_web_training/common/widgets/skeleton/users_list_skeleton.dart';
 import 'package:flutter_web_training/generated/generated.dart';
@@ -28,84 +29,61 @@ class UsersScreen extends StatelessWidget {
       )..fetchUsers(),
       child: BlocBuilder<UsersCubit, UsersState>(
         builder: (context, state) {
+          final hasUsers = state.users.isNotEmpty;
+          final isLoaded = state.status == UsersStatus.success ||
+              (state.status == UsersStatus.loading && hasUsers);
+
           return PaginatedPageScaffold(
             appBar: AppBar(
               title: Text(LocaleKeys.users_community.tr()),
             ),
-            body: _buildBody(context, state),
+            body: PaginatedListBody(
+              showInitialLoading: state.status == UsersStatus.initial ||
+                  (state.status == UsersStatus.loading && !hasUsers),
+              showRefreshLoading: state.status == UsersStatus.loading && hasUsers,
+              isFailure: state.status == UsersStatus.failure,
+              errorMessage: state.errorMessage,
+              loading: const UsersListSkeleton(),
+              content: isLoaded
+                  ? LayoutBuilder(
+                      builder: (context, constraints) {
+                        final isWide = constraints.maxWidth > _wideBreakpoint;
+                        final horizontalPadding = paginatedHorizontalPadding(
+                          constraints.maxWidth,
+                          maxContentWidth: _maxContentWidth,
+                          minPadding: _gridSpacing,
+                        );
+                        final pagination = paginatedBar(
+                          total: state.total,
+                          currentPage: state.currentPage,
+                          limit: state.limit,
+                          itemsOnPage: state.users.length,
+                          itemLabel: LocaleKeys.users_users_count.tr(),
+                          onPageSelected: (page) =>
+                              context.read<UsersCubit>().goToPage(page),
+                        );
+
+                        if (isWide) {
+                          return _UsersGrid(
+                            users: state.users,
+                            horizontalPadding: horizontalPadding,
+                            pagination: pagination,
+                          );
+                        }
+
+                        return _UsersList(
+                          users: state.users,
+                          horizontalPadding: horizontalPadding,
+                          pagination: pagination,
+                        );
+                      },
+                    )
+                  : const SizedBox.shrink(),
+            ),
           );
         },
       ),
     );
-  }
-
-  Widget _buildBody(BuildContext context, UsersState state) {
-    if (state.status == UsersStatus.initial ||
-        (state.status == UsersStatus.loading && state.users.isEmpty)) {
-      return const UsersListSkeleton();
-    }
-
-    if (state.status == UsersStatus.failure) {
-      return Center(
-        child: Text(LocaleKeys.common_error.tr(args: [state.errorMessage ?? ''])),
-      );
-    }
-
-    if (state.status == UsersStatus.success ||
-        (state.status == UsersStatus.loading && state.users.isNotEmpty)) {
-      if (state.status == UsersStatus.loading) {
-        return const UsersListSkeleton();
-      }
-
-      final pagination = _buildPaginationBar(context, state);
-
-      return LayoutBuilder(
-        builder: (context, constraints) {
-          final isWide = constraints.maxWidth > _wideBreakpoint;
-          final horizontalPadding = _horizontalPadding(constraints.maxWidth);
-
-          if (isWide) {
-            return _UsersGrid(
-              users: state.users,
-              horizontalPadding: horizontalPadding,
-              pagination: pagination,
-            );
-          }
-
-          return _UsersList(
-            users: state.users,
-            horizontalPadding: horizontalPadding,
-            pagination: pagination,
-          );
-        },
-      );
-    }
-
-    return const SizedBox.shrink();
-  }
-
-  PaginationBar? _buildPaginationBar(BuildContext context, UsersState state) {
-    final showPagination = (state.status == UsersStatus.success ||
-            (state.status == UsersStatus.loading && state.users.isNotEmpty)) &&
-        state.total > 0;
-
-    if (!showPagination) {
-      return null;
-    }
-
-    return PaginationBar(
-      currentPage: state.currentPage,
-      totalItems: state.total,
-      pageSize: state.limit,
-      itemsOnPage: state.users.length,
-      itemLabel: LocaleKeys.users_users_count.tr(),
-      onPageSelected: (page) => context.read<UsersCubit>().goToPage(page),
-    );
-  }
-
-  static double _horizontalPadding(double width) {
-    final side = (width - _maxContentWidth) / 2;
-    return side > _gridSpacing ? side : _gridSpacing;
   }
 }
 

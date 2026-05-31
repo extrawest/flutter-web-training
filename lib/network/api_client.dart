@@ -3,8 +3,9 @@ import 'dart:convert';
 
 import 'package:dio/dio.dart';
 
-import '../common/services/services.dart';
-import 'network.dart';
+import '../common/services/logger.dart';
+import '../common/services/secure_cache.dart';
+import 'exception.dart';
 
 const String headerAccessToken = 'Authorization';
 

@@ -1,7 +1,7 @@
 import 'package:flutter_web_training/common/models/paginated_result.dart';
 import 'package:flutter_web_training/features/posts/models/post.dart';
 
-import '../services/services.dart';
+import '../services/posts_api_service.dart';
 
 abstract class PostsRepository {
   Future<PaginatedResult<Post>> getPosts({int page = 0, int limit = 20});
