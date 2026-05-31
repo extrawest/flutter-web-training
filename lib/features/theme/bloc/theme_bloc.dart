@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hive_flutter/hive_flutter.dart';
@@ -10,6 +11,8 @@ import '../theme_info.dart';
 
 part 'theme_event.dart';
 part 'theme_state.dart';
+
+ThemeMode get _defaultThemeMode => kIsWeb ? ThemeMode.dark : ThemeMode.system;
 
 class ThemeBloc extends Bloc<ThemeEvent, ThemeState> {
   final Box<dynamic> _themeBox;
@@ -28,7 +31,7 @@ class ThemeBloc extends Bloc<ThemeEvent, ThemeState> {
         ThemeMode.values,
         _themeBox.get(ThemeBox.themeModeKey),
       );
-      themeMode ??= ThemeMode.system;
+      themeMode ??= _defaultThemeMode;
       await _themeBox.put(
         ThemeBox.themeModeKey,
         EnumToString().parse(themeMode),

@@ -20,7 +20,7 @@ class ThemeState extends Equatable {
   }
 
   factory ThemeState.initial() {
-    return const ThemeState();
+    return ThemeState(themeMode: _defaultThemeMode);
   }
 
   ThemeData getThemeData(Brightness platformBrightness) {
