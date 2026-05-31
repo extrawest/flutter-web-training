@@ -1,5 +1,5 @@
 import '../../../common/models/paginated_result.dart';
-import '../../../common/services/services.dart';
+import '../../../common/services/logger.dart';
 import '../../../network/api_client.dart';
 import '../models/post.dart';
 
