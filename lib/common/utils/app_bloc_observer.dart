@@ -1,6 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../services/services.dart';
+import '../services/logger.dart';
 
 class AppBlocObserver extends BlocObserver {
   @override

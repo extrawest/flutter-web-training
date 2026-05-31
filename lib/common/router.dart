@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:firebase_analytics/firebase_analytics.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_web_training/common/screens/open_source_licenses_screen.dart';
 import 'package:flutter_web_training/common/screens/screens.dart';
@@ -44,7 +45,7 @@ final goRouter = GoRouter(
   initialLocation: splashRoute,
   errorBuilder: (context, state) => ErrorScreen(state.error),
   observers: [
-    FirebaseAnalyticsObserver(analytics: FirebaseAnalytics.instance),
+    if (kIsWeb) FirebaseAnalyticsObserver(analytics: FirebaseAnalytics.instance),
   ],
 
   routes: [
@@ -176,7 +177,7 @@ bool _routerListenerAttached = false;
 String? _lastTrackedLocation;
 
 void setupRouterListener() {
-  if (_routerListenerAttached) {
+  if (!kIsWeb || _routerListenerAttached) {
     return;
   }
   _routerListenerAttached = true;
