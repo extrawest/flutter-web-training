@@ -11,11 +11,11 @@ Flutter training app built on top of [DummyAPI](https://dummyapi.io/docs). The U
 
 ## 📋 Overview
 
-The project covers Flutter Web setup, responsive UI, routing, Firebase Hosting, CI/CD, analytics, error monitoring and basic web performance optimizations. Data comes from DummyAPI: users, posts and comments with pagination
+The project covers Flutter Web setup, responsive UI, routing, Firebase Hosting, CI/CD, analytics, error monitoring and basic web performance optimizations. Data comes from DummyAPI: users, posts and comments with pagination. The app runs on Web, Android and iOS
 
 ## 🎬 Preview
 
-Will be added in Extrawest GitHub repo
+[Demo video](./docs/flutter-web-training.mp4)
 
 ## 🔗 Live links
 
@@ -29,7 +29,7 @@ Will be added in Extrawest GitHub repo
 
 - **Users** - paginated user list, user profile, posts by user
 - **Posts** - paginated feed, post details, comments for a post
-- **Comments** — paginated feed, comment details with links to post and author
+- **Comments** - paginated feed, comment details with links to post and author
 - **Responsive layout** - sidebar on wide screens, drawer on mobile; grid/list layouts with `LayoutBuilder` and `MediaQuery`
 - **Routing** - `go_router` with URL sync (`/users`, `/user/:id`, `/user/:id/posts`, `/posts`, `/post/:id`, `/comments`, `/comment/:id`)
 - **Localization** - EN/UK via `easy_localization`, switch without app restart
@@ -128,7 +128,7 @@ Deploy to Firebase Hosting:
 sh ./scripts/firebase_hosting_deploy.sh
 ```
 
-Prod releases on Codemagic also run `scripts/sentry_release.sh` to upload source maps to Sentry.
+Prod releases on Codemagic also run `scripts/sentry_release.sh` to upload source maps to Sentry
 
 ## 🧪 Tests
 
@@ -153,8 +153,8 @@ lib/
 
 Codemagic workflows are defined in `codemagic.yaml`:
 
-- **web-dev-workflow** — push to `master`, deploy to Firebase preview channel
-- **web-prod-workflow** — git tag, build with source maps, Sentry release, deploy to prod
+- **web-dev-workflow** - push to `master`, deploy to Firebase preview channel
+- **web-prod-workflow** - git tag, build with source maps, Sentry release, deploy to prod
 
 ## 📝 License
 
