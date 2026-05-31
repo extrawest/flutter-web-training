@@ -32,6 +32,13 @@ class AppSidebar extends StatelessWidget {
     return currentLocation == route;
   }
 
+  void _navigateTo(BuildContext context, String route) {
+    context.go(route);
+    if (Scaffold.maybeOf(context)?.isDrawerOpen ?? false) {
+      Navigator.of(context).pop();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final dividerColor = Theme.of(context).dividerTheme.color;
@@ -51,19 +58,19 @@ class AppSidebar extends StatelessWidget {
             icon: Icons.people_outline,
             label: LocaleKeys.nav_users.tr(),
             selected: _isSelected(usersRoute),
-            onTap: () => context.go(usersRoute),
+            onTap: () => _navigateTo(context, usersRoute),
           ),
           _SidebarNavItem(
             icon: Icons.article_outlined,
             label: LocaleKeys.nav_posts.tr(),
             selected: _isSelected(postsRoute),
-            onTap: () => context.go(postsRoute),
+            onTap: () => _navigateTo(context, postsRoute),
           ),
           _SidebarNavItem(
             icon: Icons.chat_bubble_outline,
             label: LocaleKeys.nav_comments.tr(),
             selected: _isSelected(commentsRoute),
-            onTap: () => context.go(commentsRoute),
+            onTap: () => _navigateTo(context, commentsRoute),
           ),
           const LanguageSwitcher(),
           const SentryDebugPanel(),
