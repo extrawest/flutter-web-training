@@ -28,13 +28,11 @@ class UsersScreen extends StatelessWidget {
       )..fetchUsers(),
       child: BlocBuilder<UsersCubit, UsersState>(
         builder: (context, state) {
-          return Scaffold(
-            backgroundColor: Theme.of(context).colorScheme.surface,
+          return PaginatedPageScaffold(
             appBar: AppBar(
               title: Text(LocaleKeys.users_community.tr()),
             ),
             body: _buildBody(context, state),
-            bottomNavigationBar: _buildPagination(context, state),
           );
         },
       ),
@@ -59,6 +57,8 @@ class UsersScreen extends StatelessWidget {
         return const UsersListSkeleton();
       }
 
+      final pagination = _buildPaginationBar(context, state);
+
       return LayoutBuilder(
         builder: (context, constraints) {
           final isWide = constraints.maxWidth > _wideBreakpoint;
@@ -68,12 +68,14 @@ class UsersScreen extends StatelessWidget {
             return _UsersGrid(
               users: state.users,
               horizontalPadding: horizontalPadding,
+              pagination: pagination,
             );
           }
 
           return _UsersList(
             users: state.users,
             horizontalPadding: horizontalPadding,
+            pagination: pagination,
           );
         },
       );
@@ -82,7 +84,7 @@ class UsersScreen extends StatelessWidget {
     return const SizedBox.shrink();
   }
 
-  Widget? _buildPagination(BuildContext context, UsersState state) {
+  PaginationBar? _buildPaginationBar(BuildContext context, UsersState state) {
     final showPagination = (state.status == UsersStatus.success ||
             (state.status == UsersStatus.loading && state.users.isNotEmpty)) &&
         state.total > 0;
@@ -91,25 +93,13 @@ class UsersScreen extends StatelessWidget {
       return null;
     }
 
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return ColoredBox(
-      color: colorScheme.surface,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          border: Border(
-            top: BorderSide(color: colorScheme.outline.withValues(alpha: 0.35)),
-          ),
-        ),
-        child: PaginationBar(
-          currentPage: state.currentPage,
-          totalItems: state.total,
-          pageSize: state.limit,
-          itemsOnPage: state.users.length,
-          itemLabel: LocaleKeys.users_users_count.tr(),
-          onPageSelected: (page) => context.read<UsersCubit>().goToPage(page),
-        ),
-      ),
+    return PaginationBar(
+      currentPage: state.currentPage,
+      totalItems: state.total,
+      pageSize: state.limit,
+      itemsOnPage: state.users.length,
+      itemLabel: LocaleKeys.users_users_count.tr(),
+      onPageSelected: (page) => context.read<UsersCubit>().goToPage(page),
     );
   }
 
@@ -123,36 +113,46 @@ class _UsersGrid extends StatelessWidget {
   const _UsersGrid({
     required this.users,
     required this.horizontalPadding,
+    required this.pagination,
   });
 
   final List<User> users;
   final double horizontalPadding;
+  final PaginationBar? pagination;
 
   @override
   Widget build(BuildContext context) {
-    return GridView.builder(
-      padding: EdgeInsets.fromLTRB(
-        horizontalPadding,
-        UsersScreen._gridSpacing,
-        horizontalPadding,
-        UsersScreen._gridSpacing,
-      ),
-      physics: const AlwaysScrollableScrollPhysics(),
-      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-        maxCrossAxisExtent: UsersScreen._gridMaxExtent,
-        childAspectRatio: UsersScreen._gridAspectRatio,
-        crossAxisSpacing: UsersScreen._gridSpacing,
-        mainAxisSpacing: UsersScreen._gridSpacing,
-      ),
-      itemCount: users.length,
-      itemBuilder: (context, index) {
-        final user = users[index];
-        return UserCard(
-          user: user,
-          onTap: () => context.push('/user/${user.id}'),
-          isGrid: true,
-        );
-      },
+    return PaginatedScrollView(
+      pagination: pagination,
+      slivers: [
+        SliverPadding(
+          padding: EdgeInsets.fromLTRB(
+            horizontalPadding,
+            UsersScreen._gridSpacing,
+            horizontalPadding,
+            UsersScreen._gridSpacing,
+          ),
+          sliver: SliverGrid(
+            gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+              maxCrossAxisExtent: UsersScreen._gridMaxExtent,
+              childAspectRatio: UsersScreen._gridAspectRatio,
+              crossAxisSpacing: UsersScreen._gridSpacing,
+              mainAxisSpacing: UsersScreen._gridSpacing,
+            ),
+            delegate: SliverChildBuilderDelegate(
+              (context, index) {
+                final user = users[index];
+                return UserCard(
+                  user: user,
+                  onTap: () => context.push('/user/${user.id}'),
+                  isGrid: true,
+                );
+              },
+              childCount: users.length,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -161,26 +161,34 @@ class _UsersList extends StatelessWidget {
   const _UsersList({
     required this.users,
     required this.horizontalPadding,
+    required this.pagination,
   });
 
   final List<User> users;
   final double horizontalPadding;
+  final PaginationBar? pagination;
 
   @override
   Widget build(BuildContext context) {
-    return ListView.separated(
-      padding: EdgeInsets.fromLTRB(horizontalPadding, 16, horizontalPadding, 16),
-      physics: const AlwaysScrollableScrollPhysics(),
-      itemCount: users.length,
-      separatorBuilder: (_, _) => const SizedBox(height: 12),
-      itemBuilder: (context, index) {
-        final user = users[index];
-        return UserCard(
-          user: user,
-          onTap: () => context.push('/user/${user.id}'),
-          isGrid: false,
-        );
-      },
+    return PaginatedScrollView(
+      pagination: pagination,
+      slivers: [
+        SliverPadding(
+          padding: EdgeInsets.fromLTRB(horizontalPadding, 16, horizontalPadding, 16),
+          sliver: SliverList.separated(
+            itemCount: users.length,
+            separatorBuilder: (_, _) => const SizedBox(height: 12),
+            itemBuilder: (context, index) {
+              final user = users[index];
+              return UserCard(
+                user: user,
+                onTap: () => context.push('/user/${user.id}'),
+                isGrid: false,
+              );
+            },
+          ),
+        ),
+      ],
     );
   }
 }
