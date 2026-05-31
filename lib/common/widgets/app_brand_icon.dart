@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 
 class AppBrandIcon extends StatelessWidget {
-  const AppBrandIcon({super.key});
+  const AppBrandIcon({super.key, this.size = 40, this.radius = 12});
 
   static const assetPath = 'web/icons/sidebar_icon.png';
-  static const size = 40.0;
-  static const radius = 12.0;
+
+  final double size;
+  final double radius;
 
   @override
   Widget build(BuildContext context) {

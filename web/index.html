@@ -108,12 +108,15 @@
       }).then(function(engineInitializer) {
         return engineInitializer.initializeEngine();
       }).then(function(appRunner) {
-        var splash = document.getElementById('splash');
-        if (splash) {
-          splash.remove();
-        }
         return appRunner.runApp();
       });
+    });
+
+    window.addEventListener('flutter-first-frame', function() {
+      var splash = document.getElementById('splash');
+      if (splash) {
+        splash.remove();
+      }
     });
   </script>
 </body>
