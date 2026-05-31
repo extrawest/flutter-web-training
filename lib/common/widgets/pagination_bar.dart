@@ -2,6 +2,77 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_web_training/generated/generated.dart';
 
+class PaginatedPageScaffold extends StatelessWidget {
+  const PaginatedPageScaffold({
+    super.key,
+    this.appBar,
+    required this.body,
+  });
+
+  final PreferredSizeWidget? appBar;
+  final Widget body;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      primary: false,
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      appBar: appBar,
+      body: body,
+    );
+  }
+}
+
+class PaginatedScrollView extends StatelessWidget {
+  const PaginatedScrollView({
+    super.key,
+    required this.slivers,
+    this.pagination,
+    this.physics = const AlwaysScrollableScrollPhysics(),
+  });
+
+  final List<Widget> slivers;
+  final PaginationBar? pagination;
+  final ScrollPhysics physics;
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomScrollView(
+      physics: physics,
+      slivers: [
+        ...slivers,
+        if (pagination != null)
+          SliverToBoxAdapter(
+            child: _PaginationFooterContainer(child: pagination!),
+          ),
+      ],
+    );
+  }
+}
+
+class _PaginationFooterContainer extends StatelessWidget {
+  const _PaginationFooterContainer({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return ColoredBox(
+      color: colorScheme.surface,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          border: Border(
+            top: BorderSide(color: colorScheme.outline.withValues(alpha: 0.35)),
+          ),
+        ),
+        child: child,
+      ),
+    );
+  }
+}
+
 class PaginationBar extends StatelessWidget {
   /// hide range label on mobile view
   static const _statusBreakpoint = 600.0;

@@ -28,13 +28,11 @@ class PostsScreen extends StatelessWidget {
       )..fetchPosts(),
       child: BlocBuilder<PostsCubit, PostsState>(
         builder: (context, state) {
-          return Scaffold(
-            backgroundColor: Theme.of(context).colorScheme.surface,
+          return PaginatedPageScaffold(
             appBar: AppBar(
               title: Text(LocaleKeys.posts_feed.tr()),
             ),
             body: _buildBody(context, state),
-            bottomNavigationBar: _buildPagination(context, state),
           );
         },
       ),
@@ -58,6 +56,8 @@ class PostsScreen extends StatelessWidget {
         return const PostsListSkeleton();
       }
 
+      final pagination = _buildPaginationBar(context, state);
+
       return LayoutBuilder(
         builder: (context, constraints) {
           final isWide = constraints.maxWidth > _wideBreakpoint;
@@ -67,12 +67,14 @@ class PostsScreen extends StatelessWidget {
             return _PostsGrid(
               posts: state.posts,
               horizontalPadding: horizontalPadding,
+              pagination: pagination,
             );
           }
 
           return _PostsList(
             posts: state.posts,
             horizontalPadding: horizontalPadding,
+            pagination: pagination,
           );
         },
       );
@@ -81,7 +83,7 @@ class PostsScreen extends StatelessWidget {
     return const SizedBox.shrink();
   }
 
-  Widget? _buildPagination(BuildContext context, PostsState state) {
+  PaginationBar? _buildPaginationBar(BuildContext context, PostsState state) {
     final showPagination = (state.status == PostsStatus.success ||
             (state.status == PostsStatus.loading && state.posts.isNotEmpty)) &&
         state.total > 0;
@@ -90,25 +92,13 @@ class PostsScreen extends StatelessWidget {
       return null;
     }
 
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return ColoredBox(
-      color: colorScheme.surface,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          border: Border(
-            top: BorderSide(color: colorScheme.outline.withValues(alpha: 0.35)),
-          ),
-        ),
-        child: PaginationBar(
-          currentPage: state.currentPage,
-          totalItems: state.total,
-          pageSize: state.limit,
-          itemsOnPage: state.posts.length,
-          itemLabel: LocaleKeys.posts_posts_count.tr(),
-          onPageSelected: (page) => context.read<PostsCubit>().goToPage(page),
-        ),
-      ),
+    return PaginationBar(
+      currentPage: state.currentPage,
+      totalItems: state.total,
+      pageSize: state.limit,
+      itemsOnPage: state.posts.length,
+      itemLabel: LocaleKeys.posts_posts_count.tr(),
+      onPageSelected: (page) => context.read<PostsCubit>().goToPage(page),
     );
   }
 
@@ -122,36 +112,46 @@ class _PostsGrid extends StatelessWidget {
   const _PostsGrid({
     required this.posts,
     required this.horizontalPadding,
+    required this.pagination,
   });
 
   final List<Post> posts;
   final double horizontalPadding;
+  final PaginationBar? pagination;
 
   @override
   Widget build(BuildContext context) {
-    return GridView.builder(
-      padding: EdgeInsets.fromLTRB(
-        horizontalPadding,
-        PostsScreen._gridSpacing,
-        horizontalPadding,
-        PostsScreen._gridSpacing,
-      ),
-      physics: const AlwaysScrollableScrollPhysics(),
-      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-        maxCrossAxisExtent: PostsScreen._gridMaxExtent,
-        childAspectRatio: PostsScreen._gridAspectRatio,
-        crossAxisSpacing: PostsScreen._gridSpacing,
-        mainAxisSpacing: PostsScreen._gridSpacing,
-      ),
-      itemCount: posts.length,
-      itemBuilder: (context, index) {
-        final post = posts[index];
-        return PostCard(
-          post: post,
-          onTap: () => context.push('/post/${post.id}', extra: post),
-          isGrid: true,
-        );
-      },
+    return PaginatedScrollView(
+      pagination: pagination,
+      slivers: [
+        SliverPadding(
+          padding: EdgeInsets.fromLTRB(
+            horizontalPadding,
+            PostsScreen._gridSpacing,
+            horizontalPadding,
+            PostsScreen._gridSpacing,
+          ),
+          sliver: SliverGrid(
+            gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+              maxCrossAxisExtent: PostsScreen._gridMaxExtent,
+              childAspectRatio: PostsScreen._gridAspectRatio,
+              crossAxisSpacing: PostsScreen._gridSpacing,
+              mainAxisSpacing: PostsScreen._gridSpacing,
+            ),
+            delegate: SliverChildBuilderDelegate(
+              (context, index) {
+                final post = posts[index];
+                return PostCard(
+                  post: post,
+                  onTap: () => context.push('/post/${post.id}', extra: post),
+                  isGrid: true,
+                );
+              },
+              childCount: posts.length,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -160,26 +160,34 @@ class _PostsList extends StatelessWidget {
   const _PostsList({
     required this.posts,
     required this.horizontalPadding,
+    required this.pagination,
   });
 
   final List<Post> posts;
   final double horizontalPadding;
+  final PaginationBar? pagination;
 
   @override
   Widget build(BuildContext context) {
-    return ListView.separated(
-      padding: EdgeInsets.fromLTRB(horizontalPadding, 16, horizontalPadding, 16),
-      physics: const AlwaysScrollableScrollPhysics(),
-      itemCount: posts.length,
-      separatorBuilder: (_, _) => const SizedBox(height: 12),
-      itemBuilder: (context, index) {
-        final post = posts[index];
-        return PostCard(
-          post: post,
-          onTap: () => context.push('/post/${post.id}', extra: post),
-          isGrid: false,
-        );
-      },
+    return PaginatedScrollView(
+      pagination: pagination,
+      slivers: [
+        SliverPadding(
+          padding: EdgeInsets.fromLTRB(horizontalPadding, 16, horizontalPadding, 16),
+          sliver: SliverList.separated(
+            itemCount: posts.length,
+            separatorBuilder: (_, _) => const SizedBox(height: 12),
+            itemBuilder: (context, index) {
+              final post = posts[index];
+              return PostCard(
+                post: post,
+                onTap: () => context.push('/post/${post.id}', extra: post),
+                isGrid: false,
+              );
+            },
+          ),
+        ),
+      ],
     );
   }
 }

@@ -26,7 +26,7 @@ class PostCommentsScreen extends StatelessWidget {
       )..fetchComments(postId),
       child: BlocBuilder<PostCommentsCubit, PostCommentsState>(
         builder: (context, state) {
-          return Scaffold(
+          return PaginatedPageScaffold(
             appBar: SubpageAppBar(title: LocaleKeys.posts_comments.tr()),
             body: LayoutBuilder(
               builder: (context, constraints) {
@@ -37,7 +37,6 @@ class PostCommentsScreen extends StatelessWidget {
                 );
               },
             ),
-            bottomNavigationBar: _buildPagination(context, state),
           );
         },
       ),
@@ -71,59 +70,61 @@ class PostCommentsScreen extends StatelessWidget {
         return PostCommentsSkeleton(horizontalPadding: horizontalPadding);
       }
 
-      return ListView.builder(
-        padding: EdgeInsets.fromLTRB(
-          horizontalPadding,
-          16,
-          horizontalPadding,
-          16,
-        ),
-        physics: const AlwaysScrollableScrollPhysics(),
-        itemCount: state.comments.length,
-        itemBuilder: (context, index) {
-          return CommentCard(
-            comment: state.comments[index],
-            onTap: () => context.push(
-              '/comment/${state.comments[index].id}',
-              extra: state.comments[index],
+      final pagination = _buildPaginationBar(context, state);
+
+      return PaginatedScrollView(
+        pagination: pagination,
+        slivers: [
+          SliverPadding(
+            padding: EdgeInsets.fromLTRB(
+              horizontalPadding,
+              16,
+              horizontalPadding,
+              16,
             ),
-          );
-        },
+            sliver: SliverList(
+              delegate: SliverChildBuilderDelegate(
+                (context, index) {
+                  return CommentCard(
+                    comment: state.comments[index],
+                    onTap: () => context.push(
+                      '/comment/${state.comments[index].id}',
+                      extra: state.comments[index],
+                    ),
+                  );
+                },
+                childCount: state.comments.length,
+              ),
+            ),
+          ),
+        ],
       );
     }
 
     return const SizedBox.shrink();
   }
 
-  Widget? _buildPagination(BuildContext context, PostCommentsState state) {
+  PaginationBar? _buildPaginationBar(
+    BuildContext context,
+    PostCommentsState state,
+  ) {
     final showPagination = (state.status == PostCommentsStatus.success ||
-            (state.status == PostCommentsStatus.loading && state.comments.isNotEmpty)) &&
+            (state.status == PostCommentsStatus.loading &&
+                state.comments.isNotEmpty)) &&
         state.total > 0;
 
     if (!showPagination) {
       return null;
     }
 
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return ColoredBox(
-      color: colorScheme.surface,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          border: Border(
-            top: BorderSide(color: colorScheme.outline.withValues(alpha: 0.35)),
-          ),
-        ),
-        child: PaginationBar(
-          currentPage: state.currentPage,
-          totalItems: state.total,
-          pageSize: state.limit,
-          itemsOnPage: state.comments.length,
-          itemLabel: LocaleKeys.posts_comments_count.tr(),
-          onPageSelected: (page) =>
-              context.read<PostCommentsCubit>().goToPage(postId, page),
-        ),
-      ),
+    return PaginationBar(
+      currentPage: state.currentPage,
+      totalItems: state.total,
+      pageSize: state.limit,
+      itemsOnPage: state.comments.length,
+      itemLabel: LocaleKeys.posts_comments_count.tr(),
+      onPageSelected: (page) =>
+          context.read<PostCommentsCubit>().goToPage(postId, page),
     );
   }
 

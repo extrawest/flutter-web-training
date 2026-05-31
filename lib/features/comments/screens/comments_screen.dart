@@ -24,13 +24,11 @@ class CommentsScreen extends StatelessWidget {
       )..fetchComments(),
       child: BlocBuilder<CommentsCubit, CommentsState>(
         builder: (context, state) {
-          return Scaffold(
-            backgroundColor: Theme.of(context).colorScheme.surface,
+          return PaginatedPageScaffold(
             appBar: AppBar(
               title: Text(LocaleKeys.comments_feed.tr()),
             ),
             body: _buildBody(context, state),
-            bottomNavigationBar: _buildPagination(context, state),
           );
         },
       ),
@@ -56,30 +54,38 @@ class CommentsScreen extends StatelessWidget {
         );
       }
 
+      final pagination = _buildPaginationBar(context, state);
+
       return LayoutBuilder(
         builder: (context, constraints) {
           final horizontalPadding = _contentHorizontalPadding(constraints.maxWidth);
 
-          return ListView.separated(
-            padding: EdgeInsets.fromLTRB(
-              horizontalPadding,
-              16,
-              horizontalPadding,
-              16,
-            ),
-            physics: const AlwaysScrollableScrollPhysics(),
-            itemCount: state.comments.length,
-            separatorBuilder: (_, _) => const SizedBox(height: 12),
-            itemBuilder: (context, index) {
-              final comment = state.comments[index];
-              return CommentListCard(
-                comment: comment,
-                onTap: () => context.push(
-                  '/comment/${comment.id}',
-                  extra: comment,
+          return PaginatedScrollView(
+            pagination: pagination,
+            slivers: [
+              SliverPadding(
+                padding: EdgeInsets.fromLTRB(
+                  horizontalPadding,
+                  16,
+                  horizontalPadding,
+                  16,
                 ),
-              );
-            },
+                sliver: SliverList.separated(
+                  itemCount: state.comments.length,
+                  separatorBuilder: (_, _) => const SizedBox(height: 12),
+                  itemBuilder: (context, index) {
+                    final comment = state.comments[index];
+                    return CommentListCard(
+                      comment: comment,
+                      onTap: () => context.push(
+                        '/comment/${comment.id}',
+                        extra: comment,
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ],
           );
         },
       );
@@ -88,7 +94,7 @@ class CommentsScreen extends StatelessWidget {
     return const SizedBox.shrink();
   }
 
-  Widget? _buildPagination(BuildContext context, CommentsState state) {
+  PaginationBar? _buildPaginationBar(BuildContext context, CommentsState state) {
     final showPagination = (state.status == CommentsStatus.success ||
             (state.status == CommentsStatus.loading && state.comments.isNotEmpty)) &&
         state.total > 0;
@@ -97,25 +103,13 @@ class CommentsScreen extends StatelessWidget {
       return null;
     }
 
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return ColoredBox(
-      color: colorScheme.surface,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          border: Border(
-            top: BorderSide(color: colorScheme.outline.withValues(alpha: 0.35)),
-          ),
-        ),
-        child: PaginationBar(
-          currentPage: state.currentPage,
-          totalItems: state.total,
-          pageSize: state.limit,
-          itemsOnPage: state.comments.length,
-          itemLabel: LocaleKeys.comments_comments_count.tr(),
-          onPageSelected: (page) => context.read<CommentsCubit>().goToPage(page),
-        ),
-      ),
+    return PaginationBar(
+      currentPage: state.currentPage,
+      totalItems: state.total,
+      pageSize: state.limit,
+      itemsOnPage: state.comments.length,
+      itemLabel: LocaleKeys.comments_comments_count.tr(),
+      onPageSelected: (page) => context.read<CommentsCubit>().goToPage(page),
     );
   }
 
