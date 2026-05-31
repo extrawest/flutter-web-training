@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
-import '../../../common/services/services.dart';
+import '../../../common/services/theme_box.dart';
 import '../../../common/utils/utils.dart';
 import '../../../generated/generated.dart';
 import '../theme_info.dart';
