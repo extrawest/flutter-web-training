@@ -22,79 +22,98 @@ class CommentsScreen extends StatelessWidget {
       create: (context) => CommentsCubit(
         commentsRepository: context.read<CommentsRepository>(),
       )..fetchComments(),
-      child: Scaffold(
-        backgroundColor: Theme.of(context).colorScheme.surface,
-        appBar: AppBar(
-          title: Text(LocaleKeys.comments_feed.tr()),
+      child: BlocBuilder<CommentsCubit, CommentsState>(
+        builder: (context, state) {
+          return Scaffold(
+            backgroundColor: Theme.of(context).colorScheme.surface,
+            appBar: AppBar(
+              title: Text(LocaleKeys.comments_feed.tr()),
+            ),
+            body: _buildBody(context, state),
+            bottomNavigationBar: _buildPagination(context, state),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildBody(BuildContext context, CommentsState state) {
+    if (state.status == CommentsStatus.loading && state.comments.isEmpty) {
+      return const CommentsListSkeleton();
+    }
+
+    if (state.status == CommentsStatus.failure) {
+      return Center(
+        child: Text(LocaleKeys.common_error.tr(args: [state.errorMessage ?? ''])),
+      );
+    }
+
+    if (state.status == CommentsStatus.success ||
+        (state.status == CommentsStatus.loading && state.comments.isNotEmpty)) {
+      if (state.status == CommentsStatus.loading) {
+        return CommentsListSkeleton(
+          horizontalPadding: _contentHorizontalPadding(MediaQuery.sizeOf(context).width),
+        );
+      }
+
+      return LayoutBuilder(
+        builder: (context, constraints) {
+          final horizontalPadding = _contentHorizontalPadding(constraints.maxWidth);
+
+          return ListView.separated(
+            padding: EdgeInsets.fromLTRB(
+              horizontalPadding,
+              16,
+              horizontalPadding,
+              16,
+            ),
+            physics: const AlwaysScrollableScrollPhysics(),
+            itemCount: state.comments.length,
+            separatorBuilder: (_, _) => const SizedBox(height: 12),
+            itemBuilder: (context, index) {
+              final comment = state.comments[index];
+              return CommentListCard(
+                comment: comment,
+                onTap: () => context.push(
+                  '/comment/${comment.id}',
+                  extra: comment,
+                ),
+              );
+            },
+          );
+        },
+      );
+    }
+
+    return const SizedBox.shrink();
+  }
+
+  Widget? _buildPagination(BuildContext context, CommentsState state) {
+    final showPagination = (state.status == CommentsStatus.success ||
+            (state.status == CommentsStatus.loading && state.comments.isNotEmpty)) &&
+        state.total > 0;
+
+    if (!showPagination) {
+      return null;
+    }
+
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return ColoredBox(
+      color: colorScheme.surface,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          border: Border(
+            top: BorderSide(color: colorScheme.outline.withValues(alpha: 0.35)),
+          ),
         ),
-        body: BlocBuilder<CommentsCubit, CommentsState>(
-          builder: (context, state) {
-            if (state.status == CommentsStatus.loading && state.comments.isEmpty) {
-              return const CommentsListSkeleton();
-            }
-
-            if (state.status == CommentsStatus.failure) {
-              return Center(
-                child: Text(LocaleKeys.common_error.tr(args: [state.errorMessage ?? ''])),
-              );
-            }
-
-            if (state.status == CommentsStatus.success ||
-                (state.status == CommentsStatus.loading && state.comments.isNotEmpty)) {
-              final isLoading = state.status == CommentsStatus.loading;
-
-              return LayoutBuilder(
-                builder: (context, constraints) {
-                  final horizontalPadding =
-                      _contentHorizontalPadding(constraints.maxWidth);
-
-                  return Column(
-                    children: [
-                      Expanded(
-                        child: isLoading
-                            ? CommentsListSkeleton(
-                                horizontalPadding: horizontalPadding,
-                              )
-                            : ListView.separated(
-                                padding: EdgeInsets.fromLTRB(
-                                  horizontalPadding,
-                                  16,
-                                  horizontalPadding,
-                                  16,
-                                ),
-                                physics: const AlwaysScrollableScrollPhysics(),
-                                itemCount: state.comments.length,
-                                separatorBuilder: (_, _) =>
-                                    const SizedBox(height: 12),
-                                itemBuilder: (context, index) {
-                                  final comment = state.comments[index];
-                                  return CommentListCard(
-                                    comment: comment,
-                                    onTap: () => context.push(
-                                      '/comment/${comment.id}',
-                                      extra: comment,
-                                    ),
-                                  );
-                                },
-                              ),
-                      ),
-                      PaginationBar(
-                        currentPage: state.currentPage,
-                        totalItems: state.total,
-                        pageSize: state.limit,
-                        itemsOnPage: state.comments.length,
-                        itemLabel: LocaleKeys.comments_comments_count.tr(),
-                        onPageSelected: (page) =>
-                            context.read<CommentsCubit>().goToPage(page),
-                      ),
-                    ],
-                  );
-                },
-              );
-            }
-
-            return const SizedBox.shrink();
-          },
+        child: PaginationBar(
+          currentPage: state.currentPage,
+          totalItems: state.total,
+          pageSize: state.limit,
+          itemsOnPage: state.comments.length,
+          itemLabel: LocaleKeys.comments_comments_count.tr(),
+          onPageSelected: (page) => context.read<CommentsCubit>().goToPage(page),
         ),
       ),
     );
