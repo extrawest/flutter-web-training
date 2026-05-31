@@ -26,65 +26,87 @@ class PostsScreen extends StatelessWidget {
       create: (context) => PostsCubit(
         postsRepository: context.read<PostsRepository>(),
       )..fetchPosts(),
-      child: Scaffold(
-        backgroundColor: Theme.of(context).colorScheme.surface,
-        appBar: AppBar(
-          title: Text(LocaleKeys.posts_feed.tr()),
+      child: BlocBuilder<PostsCubit, PostsState>(
+        builder: (context, state) {
+          return Scaffold(
+            backgroundColor: Theme.of(context).colorScheme.surface,
+            appBar: AppBar(
+              title: Text(LocaleKeys.posts_feed.tr()),
+            ),
+            body: _buildBody(context, state),
+            bottomNavigationBar: _buildPagination(context, state),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildBody(BuildContext context, PostsState state) {
+    if (state.status == PostsStatus.loading && state.posts.isEmpty) {
+      return const PostsListSkeleton();
+    }
+
+    if (state.status == PostsStatus.failure) {
+      return Center(
+        child: Text(LocaleKeys.common_error.tr(args: [state.errorMessage ?? ''])),
+      );
+    }
+
+    if (state.status == PostsStatus.success ||
+        (state.status == PostsStatus.loading && state.posts.isNotEmpty)) {
+      if (state.status == PostsStatus.loading) {
+        return const PostsListSkeleton();
+      }
+
+      return LayoutBuilder(
+        builder: (context, constraints) {
+          final isWide = constraints.maxWidth > _wideBreakpoint;
+          final horizontalPadding = _horizontalPadding(constraints.maxWidth);
+
+          if (isWide) {
+            return _PostsGrid(
+              posts: state.posts,
+              horizontalPadding: horizontalPadding,
+            );
+          }
+
+          return _PostsList(
+            posts: state.posts,
+            horizontalPadding: horizontalPadding,
+          );
+        },
+      );
+    }
+
+    return const SizedBox.shrink();
+  }
+
+  Widget? _buildPagination(BuildContext context, PostsState state) {
+    final showPagination = (state.status == PostsStatus.success ||
+            (state.status == PostsStatus.loading && state.posts.isNotEmpty)) &&
+        state.total > 0;
+
+    if (!showPagination) {
+      return null;
+    }
+
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return ColoredBox(
+      color: colorScheme.surface,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          border: Border(
+            top: BorderSide(color: colorScheme.outline.withValues(alpha: 0.35)),
+          ),
         ),
-        body: BlocBuilder<PostsCubit, PostsState>(
-          builder: (context, state) {
-            if (state.status == PostsStatus.loading && state.posts.isEmpty) {
-              return const PostsListSkeleton();
-            }
-
-            if (state.status == PostsStatus.failure) {
-              return Center(
-                child: Text(LocaleKeys.common_error.tr(args: [state.errorMessage ?? ''])),
-              );
-            }
-
-            if (state.status == PostsStatus.success ||
-                (state.status == PostsStatus.loading && state.posts.isNotEmpty)) {
-              final isLoading = state.status == PostsStatus.loading;
-
-              return LayoutBuilder(
-                builder: (context, constraints) {
-                  final isWide = constraints.maxWidth > _wideBreakpoint;
-                  final horizontalPadding =
-                      _horizontalPadding(constraints.maxWidth);
-
-                  return Column(
-                    children: [
-                      Expanded(
-                        child: isLoading
-                            ? const PostsListSkeleton()
-                            : isWide
-                                ? _PostsGrid(
-                                    posts: state.posts,
-                                    horizontalPadding: horizontalPadding,
-                                  )
-                                : _PostsList(
-                                    posts: state.posts,
-                                    horizontalPadding: horizontalPadding,
-                                  ),
-                      ),
-                      PaginationBar(
-                        currentPage: state.currentPage,
-                        totalItems: state.total,
-                        pageSize: state.limit,
-                        itemsOnPage: state.posts.length,
-                        itemLabel: LocaleKeys.posts_posts_count.tr(),
-                        onPageSelected: (page) =>
-                            context.read<PostsCubit>().goToPage(page),
-                      ),
-                    ],
-                  );
-                },
-              );
-            }
-
-            return const SizedBox.shrink();
-          },
+        child: PaginationBar(
+          currentPage: state.currentPage,
+          totalItems: state.total,
+          pageSize: state.limit,
+          itemsOnPage: state.posts.length,
+          itemLabel: LocaleKeys.posts_posts_count.tr(),
+          onPageSelected: (page) => context.read<PostsCubit>().goToPage(page),
         ),
       ),
     );
