@@ -33,7 +33,8 @@ class UsersScreen extends StatelessWidget {
         ),
         body: BlocBuilder<UsersCubit, UsersState>(
           builder: (context, state) {
-            if (state.status == UsersStatus.loading && state.users.isEmpty) {
+            if (state.status == UsersStatus.initial ||
+                (state.status == UsersStatus.loading && state.users.isEmpty)) {
               return const UsersListSkeleton();
             }
 
