@@ -9,21 +9,37 @@ import '../models/comment.dart';
 import '../widgets/comment_card.dart';
 
 class CommentDetailScreen extends StatelessWidget {
-  const CommentDetailScreen({super.key, required this.commentId});
+  const CommentDetailScreen({
+    super.key,
+    required this.commentId,
+    this.comment,
+    this.embedded = false,
+  });
 
   final String commentId;
+
+  final Comment? comment;
+
+  final bool embedded;
 
   static const maxFeedWidth = 650.0;
 
   @override
   Widget build(BuildContext context) {
-    final comment = commentFromRouteExtra(GoRouterState.of(context).extra);
+    final comment =
+        this.comment ?? commentFromRouteExtra(GoRouterState.of(context).extra);
+
+    final body = comment == null
+        ? Center(child: Text(LocaleKeys.comments_not_found.tr()))
+        : _buildBody(context, comment);
+
+    if (embedded) {
+      return body;
+    }
 
     return Scaffold(
       appBar: SubpageAppBar(title: _appBarTitle(comment)),
-      body: comment == null
-          ? Center(child: Text(LocaleKeys.comments_not_found.tr()))
-          : _buildBody(context, comment),
+      body: body,
     );
   }
 

@@ -54,6 +54,7 @@ abstract class  LocaleKeys {
   static const comments = 'comments';
   static const common_error = 'common.error';
   static const common_load_failed = 'common.load_failed';
+  static const common_select_to_view = 'common.select_to_view';
   static const common = 'common';
   static const pagination_showed = 'pagination.showed';
   static const pagination_of = 'pagination.of';

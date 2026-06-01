@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_web_training/common/widgets/master_detail_layout.dart';
 import 'package:flutter_web_training/common/widgets/paginated_list_layout.dart';
 import 'package:flutter_web_training/common/widgets/pagination_bar.dart';
 import 'package:flutter_web_training/common/widgets/skeleton/posts_list_skeleton.dart';
@@ -11,8 +12,9 @@ import '../cubit/posts_cubit.dart';
 import '../models/post.dart';
 import '../repositories/posts_repository.dart';
 import '../widgets/post_card.dart';
+import 'post_detail_screen.dart';
 
-class PostsScreen extends StatelessWidget {
+class PostsScreen extends StatefulWidget {
   const PostsScreen({super.key});
 
   static const _wideBreakpoint = 800.0;
@@ -20,6 +22,21 @@ class PostsScreen extends StatelessWidget {
   static const _gridMaxExtent = 300.0;
   static const _gridAspectRatio = 0.78;
   static const _gridSpacing = 24.0;
+
+  @override
+  State<PostsScreen> createState() => _PostsScreenState();
+}
+
+class _PostsScreenState extends State<PostsScreen> {
+  Post? _selected;
+
+  void _onTap(BuildContext context, Post post, {required bool isWide}) {
+    if (isWide) {
+      setState(() => _selected = post);
+    } else {
+      context.push('/post/${post.id}', extra: post);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -37,51 +54,71 @@ class PostsScreen extends StatelessWidget {
             appBar: AppBar(
               title: Text(LocaleKeys.posts_feed.tr()),
             ),
-            body: PaginatedListBody(
-              showInitialLoading: state.status == PostsStatus.loading && !hasPosts,
-              showRefreshLoading: state.status == PostsStatus.loading && hasPosts,
-              isFailure: state.status == PostsStatus.failure,
-              errorMessage: state.errorMessage,
-              loading: const PostsListSkeleton(),
-              content: isLoaded
-                  ? LayoutBuilder(
-                      builder: (context, constraints) {
-                        final isWide = constraints.maxWidth > _wideBreakpoint;
-                        final horizontalPadding = paginatedHorizontalPadding(
-                          constraints.maxWidth,
-                          maxContentWidth: _maxContentWidth,
-                          minPadding: _gridSpacing,
-                        );
-                        final pagination = paginatedBar(
-                          total: state.total,
-                          currentPage: state.currentPage,
-                          limit: state.limit,
-                          itemsOnPage: state.posts.length,
-                          itemLabel: LocaleKeys.posts_posts_count.tr(),
-                          onPageSelected: (page) =>
-                              context.read<PostsCubit>().goToPage(page),
-                        );
-
-                        if (isWide) {
-                          return _PostsGrid(
-                            posts: state.posts,
-                            horizontalPadding: horizontalPadding,
-                            pagination: pagination,
-                          );
-                        }
-
-                        return _PostsList(
-                          posts: state.posts,
-                          horizontalPadding: horizontalPadding,
-                          pagination: pagination,
-                        );
-                      },
-                    )
-                  : const SizedBox.shrink(),
+            body: MasterDetailLayout(
+              masterBuilder: (isWide) => PaginatedListBody(
+                showInitialLoading:
+                    state.status == PostsStatus.loading && !hasPosts,
+                showRefreshLoading:
+                    state.status == PostsStatus.loading && hasPosts,
+                isFailure: state.status == PostsStatus.failure,
+                errorMessage: state.errorMessage,
+                loading: const PostsListSkeleton(),
+                content: isLoaded
+                    ? _buildContent(context, state, selectInPane: isWide)
+                    : const SizedBox.shrink(),
+              ),
+              detail: _selected == null
+                  ? null
+                  : PostDetailScreen(
+                      postId: _selected!.id,
+                      previewPost: _selected,
+                      embedded: true,
+                    ),
             ),
           );
         },
       ),
+    );
+  }
+
+  Widget _buildContent(
+    BuildContext context,
+    PostsState state, {
+    required bool selectInPane,
+  }) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isGrid = constraints.maxWidth > PostsScreen._wideBreakpoint;
+        final horizontalPadding = paginatedHorizontalPadding(
+          constraints.maxWidth,
+          maxContentWidth: PostsScreen._maxContentWidth,
+          minPadding: PostsScreen._gridSpacing,
+        );
+        final pagination = paginatedBar(
+          total: state.total,
+          currentPage: state.currentPage,
+          limit: state.limit,
+          itemsOnPage: state.posts.length,
+          itemLabel: LocaleKeys.posts_posts_count.tr(),
+          onPageSelected: (page) => context.read<PostsCubit>().goToPage(page),
+        );
+
+        if (isGrid) {
+          return _PostsGrid(
+            posts: state.posts,
+            horizontalPadding: horizontalPadding,
+            pagination: pagination,
+            onItemTap: (post) => _onTap(context, post, isWide: selectInPane),
+          );
+        }
+
+        return _PostsList(
+          posts: state.posts,
+          horizontalPadding: horizontalPadding,
+          pagination: pagination,
+          onItemTap: (post) => _onTap(context, post, isWide: selectInPane),
+        );
+      },
     );
   }
 }
@@ -91,11 +128,13 @@ class _PostsGrid extends StatelessWidget {
     required this.posts,
     required this.horizontalPadding,
     required this.pagination,
+    required this.onItemTap,
   });
 
   final List<Post> posts;
   final double horizontalPadding;
   final PaginationBar? pagination;
+  final ValueChanged<Post> onItemTap;
 
   @override
   Widget build(BuildContext context) {
@@ -121,7 +160,7 @@ class _PostsGrid extends StatelessWidget {
                 final post = posts[index];
                 return PostCard(
                   post: post,
-                  onTap: () => context.push('/post/${post.id}', extra: post),
+                  onTap: () => onItemTap(post),
                   isGrid: true,
                 );
               },
@@ -139,11 +178,13 @@ class _PostsList extends StatelessWidget {
     required this.posts,
     required this.horizontalPadding,
     required this.pagination,
+    required this.onItemTap,
   });
 
   final List<Post> posts;
   final double horizontalPadding;
   final PaginationBar? pagination;
+  final ValueChanged<Post> onItemTap;
 
   @override
   Widget build(BuildContext context) {
@@ -159,7 +200,7 @@ class _PostsList extends StatelessWidget {
               final post = posts[index];
               return PostCard(
                 post: post,
-                onTap: () => context.push('/post/${post.id}', extra: post),
+                onTap: () => onItemTap(post),
                 isGrid: false,
               );
             },
