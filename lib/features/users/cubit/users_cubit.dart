@@ -13,15 +13,12 @@ class UsersCubit extends Cubit<UsersState> {
 
   final UsersRepository usersRepository;
 
-  static const _pageSize = 20;
-
   Future<void> fetchUsers({int page = 0}) async {
     emit(state.copyWith(status: UsersStatus.loading));
 
     try {
       final result = await usersRepository.getUsers(
         page: page,
-        limit: _pageSize,
       );
       emit(
         state.copyWith(

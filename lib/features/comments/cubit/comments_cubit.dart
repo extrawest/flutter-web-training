@@ -13,15 +13,12 @@ class CommentsCubit extends Cubit<CommentsState> {
 
   final CommentsRepository commentsRepository;
 
-  static const _pageSize = 20;
-
   Future<void> fetchComments({int page = 0}) async {
     emit(state.copyWith(status: CommentsStatus.loading));
 
     try {
       final result = await commentsRepository.getComments(
         page: page,
-        limit: _pageSize,
       );
       emit(
         state.copyWith(
