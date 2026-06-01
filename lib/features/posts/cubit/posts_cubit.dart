@@ -13,7 +13,6 @@ class PostsCubit extends Cubit<PostsState> {
 
   final PostsRepository postsRepository;
 
-  static const _pageSize = 20;
 
   Future<void> fetchPosts({int page = 0}) async {
     emit(state.copyWith(status: PostsStatus.loading));
@@ -21,7 +20,6 @@ class PostsCubit extends Cubit<PostsState> {
     try {
       final result = await postsRepository.getPosts(
         page: page,
-        limit: _pageSize,
       );
       emit(
         state.copyWith(
