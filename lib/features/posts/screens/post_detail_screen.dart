@@ -13,20 +13,34 @@ import '../models/post.dart';
 import '../repositories/posts_repository.dart';
 
 class PostDetailScreen extends StatelessWidget {
-  const PostDetailScreen({super.key, required this.postId});
+  const PostDetailScreen({
+    super.key,
+    required this.postId,
+    this.previewPost,
+    this.embedded = false,
+  });
 
   final String postId;
+
+  final Post? previewPost;
+
+  final bool embedded;
 
   static const maxFeedWidth = 650.0;
 
   @override
   Widget build(BuildContext context) {
-    final previewPost = postFromRouteExtra(GoRouterState.of(context).extra);
+    final preview =
+        previewPost ?? postFromRouteExtra(GoRouterState.of(context).extra);
 
-    if (previewPost != null && previewPost.id == postId) {
+    if (preview != null && preview.id == postId) {
+      final content = _PostDetailContent(post: preview, postId: postId);
+      if (embedded) {
+        return content;
+      }
       return Scaffold(
-        appBar: SubpageAppBar(title: _appBarTitle(previewPost)),
-        body: _PostDetailContent(post: previewPost, postId: postId),
+        appBar: SubpageAppBar(title: _appBarTitle(preview)),
+        body: content,
       );
     }
 
@@ -36,6 +50,9 @@ class PostDetailScreen extends StatelessWidget {
       )..fetchPostDetail(postId),
       child: BlocBuilder<PostDetailCubit, PostDetailState>(
         builder: (context, state) {
+          if (embedded) {
+            return _buildBody(context, state);
+          }
           return Scaffold(
             appBar: SubpageAppBar(title: _appBarTitleFromState(state)),
             body: _buildBody(context, state),

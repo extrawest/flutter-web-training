@@ -12,9 +12,15 @@ import '../repositories/users_repository.dart';
 import '../widgets/user_profile_header.dart';
 
 class UserDetailScreen extends StatelessWidget {
-  const UserDetailScreen({super.key, required this.userId});
+  const UserDetailScreen({
+    super.key,
+    required this.userId,
+    this.embedded = false,
+  });
 
   final String userId;
+
+  final bool embedded;
 
   @override
   Widget build(BuildContext context) {
@@ -24,6 +30,9 @@ class UserDetailScreen extends StatelessWidget {
       )..fetchUserDetail(userId),
       child: BlocBuilder<UserDetailCubit, UserDetailState>(
         builder: (context, state) {
+          if (embedded) {
+            return _buildBody(context, state);
+          }
           return Scaffold(
             appBar: SubpageAppBar(title: _appBarTitle(state)),
             body: _buildBody(context, state),

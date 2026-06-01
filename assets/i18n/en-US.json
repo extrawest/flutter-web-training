@@ -63,7 +63,8 @@
   },
   "common": {
     "error": "Error: {}",
-    "load_failed": "Failed to load screen: {}"
+    "load_failed": "Failed to load screen: {}",
+    "select_to_view": "Select an item to view details"
   },
   "pagination": {
     "showed": "Showed",
