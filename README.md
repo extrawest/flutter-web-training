@@ -15,7 +15,7 @@ The project covers Flutter Web setup, responsive UI, routing, Firebase Hosting, 
 
 ## 🎬 Preview
 
-[Demo video](./docs/flutter-web-training.mp4)
+https://github.com/user-attachments/assets/9a5d8269-bf01-4e6b-ad8c-5793ae54e837
 
 ## 🔗 Live links
 
