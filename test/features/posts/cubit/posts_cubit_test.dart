@@ -1,4 +1,5 @@
 import 'package:bloc_test/bloc_test.dart';
+import 'package:flutter_web_training/common/cubit/paginated_list_state.dart';
 import 'package:flutter_web_training/common/models/paginated_result.dart';
 import 'package:flutter_web_training/features/posts/cubit/posts_cubit.dart';
 import 'package:flutter_web_training/features/posts/models/post.dart';
@@ -51,15 +52,15 @@ void main() {
     limit: 20,
   );
 
-  blocTest<PostsCubit, PostsState>(
-    'fetchPosts loads first page',
+  blocTest<PostsCubit, PaginatedListState<Post>>(
+    'load fetches the first page',
     build: () => PostsCubit(postsRepository: FakePostsRepository(result)),
-    act: (cubit) => cubit.fetchPosts(),
+    act: (cubit) => cubit.load(),
     expect: () => [
-      const PostsState(status: PostsStatus.loading),
-      PostsState(
-        status: PostsStatus.success,
-        posts: [post],
+      const PaginatedListState<Post>(status: PaginatedStatus.loading),
+      PaginatedListState<Post>(
+        status: PaginatedStatus.success,
+        items: [post],
         total: 40,
         limit: 20,
       ),

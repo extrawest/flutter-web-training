@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_web_training/common/cubit/paginated_list_state.dart';
 import 'package:flutter_web_training/common/widgets/master_detail_layout.dart';
 import 'package:flutter_web_training/common/widgets/paginated_list_layout.dart';
 import 'package:flutter_web_training/common/widgets/pagination_bar.dart';
@@ -43,12 +44,12 @@ class _PostsScreenState extends State<PostsScreen> {
     return BlocProvider(
       create: (context) => PostsCubit(
         postsRepository: context.read<PostsRepository>(),
-      )..fetchPosts(),
-      child: BlocBuilder<PostsCubit, PostsState>(
+      )..load(),
+      child: BlocBuilder<PostsCubit, PaginatedListState<Post>>(
         builder: (context, state) {
-          final hasPosts = state.posts.isNotEmpty;
-          final isLoaded = state.status == PostsStatus.success ||
-              (state.status == PostsStatus.loading && hasPosts);
+          final hasPosts = state.items.isNotEmpty;
+          final isLoaded = state.status == PaginatedStatus.success ||
+              (state.status == PaginatedStatus.loading && hasPosts);
 
           return PaginatedPageScaffold(
             appBar: AppBar(
@@ -57,10 +58,10 @@ class _PostsScreenState extends State<PostsScreen> {
             body: MasterDetailLayout(
               masterBuilder: (isWide) => PaginatedListBody(
                 showInitialLoading:
-                    state.status == PostsStatus.loading && !hasPosts,
+                    state.status == PaginatedStatus.loading && !hasPosts,
                 showRefreshLoading:
-                    state.status == PostsStatus.loading && hasPosts,
-                isFailure: state.status == PostsStatus.failure,
+                    state.status == PaginatedStatus.loading && hasPosts,
+                isFailure: state.status == PaginatedStatus.failure,
                 errorMessage: state.errorMessage,
                 loading: const PostsListSkeleton(),
                 content: isLoaded
@@ -83,7 +84,7 @@ class _PostsScreenState extends State<PostsScreen> {
 
   Widget _buildContent(
     BuildContext context,
-    PostsState state, {
+    PaginatedListState<Post> state, {
     required bool selectInPane,
   }) {
     return LayoutBuilder(
@@ -98,14 +99,14 @@ class _PostsScreenState extends State<PostsScreen> {
           total: state.total,
           currentPage: state.currentPage,
           limit: state.limit,
-          itemsOnPage: state.posts.length,
+          itemsOnPage: state.items.length,
           itemLabel: LocaleKeys.posts_posts_count.tr(),
           onPageSelected: (page) => context.read<PostsCubit>().goToPage(page),
         );
 
         if (isGrid) {
           return _PostsGrid(
-            posts: state.posts,
+            posts: state.items,
             horizontalPadding: horizontalPadding,
             pagination: pagination,
             onItemTap: (post) => _onTap(context, post, isWide: selectInPane),
@@ -113,7 +114,7 @@ class _PostsScreenState extends State<PostsScreen> {
         }
 
         return _PostsList(
-          posts: state.posts,
+          posts: state.items,
           horizontalPadding: horizontalPadding,
           pagination: pagination,
           onItemTap: (post) => _onTap(context, post, isWide: selectInPane),
