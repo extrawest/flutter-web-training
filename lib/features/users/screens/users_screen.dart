@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_web_training/common/cubit/paginated_list_state.dart';
 import 'package:flutter_web_training/common/widgets/deferred_screen.dart';
 import 'package:flutter_web_training/common/widgets/master_detail_layout.dart';
 import 'package:flutter_web_training/common/widgets/paginated_list_layout.dart';
@@ -45,12 +46,12 @@ class _UsersScreenState extends State<UsersScreen> {
     return BlocProvider(
       create: (context) => UsersCubit(
         usersRepository: context.read<UsersRepository>(),
-      )..fetchUsers(),
-      child: BlocBuilder<UsersCubit, UsersState>(
+      )..load(),
+      child: BlocBuilder<UsersCubit, PaginatedListState<User>>(
         builder: (context, state) {
-          final hasUsers = state.users.isNotEmpty;
-          final isLoaded = state.status == UsersStatus.success ||
-              (state.status == UsersStatus.loading && hasUsers);
+          final hasUsers = state.items.isNotEmpty;
+          final isLoaded = state.status == PaginatedStatus.success ||
+              (state.status == PaginatedStatus.loading && hasUsers);
 
           return PaginatedPageScaffold(
             appBar: AppBar(
@@ -58,11 +59,11 @@ class _UsersScreenState extends State<UsersScreen> {
             ),
             body: MasterDetailLayout(
               masterBuilder: (isWide) => PaginatedListBody(
-                showInitialLoading: state.status == UsersStatus.initial ||
-                    (state.status == UsersStatus.loading && !hasUsers),
+                showInitialLoading: state.status == PaginatedStatus.initial ||
+                    (state.status == PaginatedStatus.loading && !hasUsers),
                 showRefreshLoading:
-                    state.status == UsersStatus.loading && hasUsers,
-                isFailure: state.status == UsersStatus.failure,
+                    state.status == PaginatedStatus.loading && hasUsers,
+                isFailure: state.status == PaginatedStatus.failure,
                 errorMessage: state.errorMessage,
                 loading: const UsersListSkeleton(),
                 content: isLoaded
@@ -89,7 +90,7 @@ class _UsersScreenState extends State<UsersScreen> {
 
   Widget _buildContent(
     BuildContext context,
-    UsersState state, {
+    PaginatedListState<User> state, {
     required bool selectInPane,
   }) {
     return LayoutBuilder(
@@ -104,14 +105,14 @@ class _UsersScreenState extends State<UsersScreen> {
           total: state.total,
           currentPage: state.currentPage,
           limit: state.limit,
-          itemsOnPage: state.users.length,
+          itemsOnPage: state.items.length,
           itemLabel: LocaleKeys.users_users_count.tr(),
           onPageSelected: (page) => context.read<UsersCubit>().goToPage(page),
         );
 
         if (isGrid) {
           return _UsersGrid(
-            users: state.users,
+            users: state.items,
             horizontalPadding: horizontalPadding,
             pagination: pagination,
             onItemTap: (user) => _onTap(context, user, isWide: selectInPane),
@@ -119,7 +120,7 @@ class _UsersScreenState extends State<UsersScreen> {
         }
 
         return _UsersList(
-          users: state.users,
+          users: state.items,
           horizontalPadding: horizontalPadding,
           pagination: pagination,
           onItemTap: (user) => _onTap(context, user, isWide: selectInPane),

@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_web_training/common/cubit/paginated_list_state.dart';
 import 'package:flutter_web_training/common/widgets/master_detail_layout.dart';
 import 'package:flutter_web_training/common/widgets/paginated_list_layout.dart';
 import 'package:flutter_web_training/common/widgets/pagination_bar.dart';
@@ -39,12 +40,12 @@ class _CommentsScreenState extends State<CommentsScreen> {
     return BlocProvider(
       create: (context) => CommentsCubit(
         commentsRepository: context.read<CommentsRepository>(),
-      )..fetchComments(),
-      child: BlocBuilder<CommentsCubit, CommentsState>(
+      )..load(),
+      child: BlocBuilder<CommentsCubit, PaginatedListState<Comment>>(
         builder: (context, state) {
-          final hasComments = state.comments.isNotEmpty;
-          final isLoaded = state.status == CommentsStatus.success ||
-              (state.status == CommentsStatus.loading && hasComments);
+          final hasComments = state.items.isNotEmpty;
+          final isLoaded = state.status == PaginatedStatus.success ||
+              (state.status == PaginatedStatus.loading && hasComments);
 
           return PaginatedPageScaffold(
             appBar: AppBar(
@@ -53,10 +54,10 @@ class _CommentsScreenState extends State<CommentsScreen> {
             body: MasterDetailLayout(
               masterBuilder: (isWide) => PaginatedListBody(
                 showInitialLoading:
-                    state.status == CommentsStatus.loading && !hasComments,
+                    state.status == PaginatedStatus.loading && !hasComments,
                 showRefreshLoading:
-                    state.status == CommentsStatus.loading && hasComments,
-                isFailure: state.status == CommentsStatus.failure,
+                    state.status == PaginatedStatus.loading && hasComments,
+                isFailure: state.status == PaginatedStatus.failure,
                 errorMessage: state.errorMessage,
                 loading: CommentsListSkeleton(
                   horizontalPadding: paginatedHorizontalPadding(
@@ -85,7 +86,7 @@ class _CommentsScreenState extends State<CommentsScreen> {
 
   Widget _buildList(
     BuildContext context,
-    CommentsState state, {
+    PaginatedListState<Comment> state, {
     required bool isWide,
   }) {
     return PaginatedFeedScrollView(
@@ -95,15 +96,15 @@ class _CommentsScreenState extends State<CommentsScreen> {
         total: state.total,
         currentPage: state.currentPage,
         limit: state.limit,
-        itemsOnPage: state.comments.length,
+        itemsOnPage: state.items.length,
         itemLabel: LocaleKeys.comments_comments_count.tr(),
         onPageSelected: (page) => context.read<CommentsCubit>().goToPage(page),
       ),
       sliver: SliverList.separated(
-        itemCount: state.comments.length,
+        itemCount: state.items.length,
         separatorBuilder: (_, _) => const SizedBox(height: 12),
         itemBuilder: (context, index) {
-          final comment = state.comments[index];
+          final comment = state.items[index];
           return CommentListCard(
             comment: comment,
             onTap: () => _onTap(context, comment, isWide: isWide),
